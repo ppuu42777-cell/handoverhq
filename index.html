@@ -1,0 +1,4362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HandoverHQ — Shift-Handover Risk Brief</title>
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-surface: #1e293b;
+      --sidebar-border: #263449;
+      --sidebar-text: #cbd5e1;
+      --sidebar-muted: #94a3b8;
+      --sidebar-active: #14b8a6;
+
+      --canvas-bg: #f1f5f9;
+      --surface-bg: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+
+      --crit-text: #991b1b;
+      --crit-bg: #fef2f2;
+      --crit-border: #fecaca;
+      --crit-solid: #dc2626;
+
+      --high-text: #9a3412;
+      --high-bg: #fff7ed;
+      --high-border: #fed7aa;
+      --high-solid: #ea580c;
+
+      --med-text: #854d0e;
+      --med-bg: #fefce8;
+      --med-border: #fde68a;
+      --med-solid: #ca8a04;
+
+      --low-text: #1e40af;
+      --low-bg: #eff6ff;
+      --low-border: #bfdbfe;
+      --low-solid: #2563eb;
+
+      --ack-text: #0369a1;
+      --ack-bg: #f0f9ff;
+      --ack-border: #bae6fd;
+
+      --ok-text: #065f46;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-solid: #059669;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.18);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sidebar-width: 264px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--canvas-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Dark Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      border-right: 1px solid var(--sidebar-border);
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .sidebar-context {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--sidebar-border);
+      background-color: #0b1220;
+    }
+
+    .context-group {
+      margin-bottom: 10px;
+    }
+
+    .context-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .context-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sidebar-muted);
+      margin-bottom: 4px;
+    }
+
+    .context-input,
+    .context-select {
+      width: 100%;
+      background-color: var(--sidebar-surface);
+      color: #f8fafc;
+      border: 1px solid var(--sidebar-border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+
+    .context-input:focus,
+    .context-select:focus {
+      border-color: var(--sidebar-active);
+      outline: none;
+    }
+
+    .sidebar-nav {
+      padding: 14px 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      padding: 4px 10px 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      color: var(--sidebar-text);
+      text-align: left;
+      font-weight: 500;
+      font-size: 13.5px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--sidebar-surface);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background-color: var(--sidebar-surface);
+      color: #ffffff;
+      border-color: #334155;
+      box-shadow: inset 3px 0 0 var(--sidebar-active);
+    }
+
+    .nav-btn.active svg {
+      color: var(--sidebar-active);
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+
+    .nav-badge.alert {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #334155;
+      background-color: var(--sidebar-surface);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sidebar-action-btn:hover {
+      background-color: #293548;
+      border-color: #475569;
+    }
+
+    .sidebar-action-btn.danger:hover {
+      border-color: #dc2626;
+      color: #fecaca;
+    }
+
+    .storage-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      padding-top: 4px;
+    }
+
+    .storage-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-ok {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #10b981;
+      display: inline-block;
+    }
+
+    /* Mobile Header & Backdrop */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--sidebar-bg);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .mobile-menu-btn {
+      background: var(--sidebar-surface);
+      border: 1px solid #334155;
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      z-index: 38;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header {
+      background-color: var(--surface-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .main-container {
+      padding: 24px 28px 40px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-subtle {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+      padding: 6px 10px;
+    }
+
+    .btn-subtle:hover {
+      background-color: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background-color: var(--crit-solid);
+      color: #ffffff;
+      border-color: var(--crit-solid);
+    }
+
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+
+    .btn-ack {
+      background-color: var(--ack-bg);
+      color: var(--ack-text);
+      border-color: var(--ack-border);
+    }
+
+    .btn-ack:hover {
+      background-color: #e0f2fe;
+    }
+
+    .btn-close-item {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .btn-close-item:hover {
+      background-color: #d1fae5;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon.danger:hover {
+      background-color: var(--crit-bg);
+      color: var(--crit-solid);
+      border-color: var(--crit-border);
+    }
+
+    /* Stats Dashboard Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-card.alert-accent {
+      border-left: 4px solid var(--crit-solid);
+    }
+
+    .stat-card.warn-accent {
+      border-left: 4px solid var(--high-solid);
+    }
+
+    .stat-card.teal-accent {
+      border-left: 4px solid var(--accent);
+    }
+
+    .stat-card.slate-accent {
+      border-left: 4px solid #334155;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Priority Alert Strip */
+    .priority-strip {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--crit-solid);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .priority-strip.calm {
+      border-left-color: var(--ok-solid);
+    }
+
+    .priority-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .priority-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--crit-bg);
+      color: var(--crit-solid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .priority-strip.calm .priority-icon {
+      background-color: var(--ok-bg);
+      color: var(--ok-solid);
+    }
+
+    .priority-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    .priority-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: var(--surface-subtle);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background-color: var(--surface-bg);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .filter-select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      font-size: 13px;
+      min-width: 132px;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .filter-summary {
+      padding: 8px 18px;
+      background-color: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.data-table th {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    table.data-table tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    table.data-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr.row-closed {
+      opacity: 0.72;
+      background-color: #fafbfc;
+    }
+
+    .score-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 82px;
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .score-crit {
+      background-color: var(--crit-bg);
+      color: var(--crit-text);
+      border-color: var(--crit-border);
+    }
+
+    .score-high {
+      background-color: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .score-med {
+      background-color: var(--med-bg);
+      color: var(--med-text);
+      border-color: var(--med-border);
+    }
+
+    .score-low {
+      background-color: var(--low-bg);
+      color: var(--low-text);
+      border-color: var(--low-border);
+    }
+
+    .score-done {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge-risk-critical { background: var(--crit-bg); color: var(--crit-text); border-color: var(--crit-border); }
+    .badge-risk-critical .badge-dot { background: var(--crit-solid); }
+    .badge-risk-high { background: var(--high-bg); color: var(--high-text); border-color: var(--high-border); }
+    .badge-risk-high .badge-dot { background: var(--high-solid); }
+    .badge-risk-medium { background: var(--med-bg); color: var(--med-text); border-color: var(--med-border); }
+    .badge-risk-medium .badge-dot { background: var(--med-solid); }
+    .badge-risk-low { background: var(--low-bg); color: var(--low-text); border-color: var(--low-border); }
+    .badge-risk-low .badge-dot { background: var(--low-solid); }
+
+    .badge-status-open { background: var(--crit-bg); color: var(--crit-text); border-color: var(--crit-border); }
+    .badge-status-monitoring { background: var(--med-bg); color: var(--med-text); border-color: var(--med-border); }
+    .badge-status-acknowledged { background: var(--ack-bg); color: var(--ack-text); border-color: var(--ack-border); }
+    .badge-status-closed { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+
+    .badge-overdue {
+      background-color: var(--crit-solid);
+      color: #ffffff;
+      border-color: var(--crit-solid);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-tag {
+      background-color: #f1f5f9;
+      color: #334155;
+      border-color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .entry-title-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .entry-title-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .entry-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .mono-id {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .entry-notes-preview {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-width: 440px;
+    }
+
+    .due-main {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .due-rel {
+      font-size: 11.5px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .due-rel.overdue {
+      color: var(--crit-text);
+      font-weight: 600;
+    }
+
+    .due-rel.soon {
+      color: var(--high-text);
+      font-weight: 600;
+    }
+
+    .due-rel.normal {
+      color: var(--text-muted);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 4px;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0 0 14px;
+      font-size: 13px;
+    }
+
+    /* Brief View */
+    .brief-sheet {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 28px 32px;
+    }
+
+    .brief-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #0f172a;
+      margin-bottom: 22px;
+    }
+
+    .brief-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .brief-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .brief-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, auto));
+      gap: 6px 20px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .brief-meta-grid strong {
+      color: var(--text-primary);
+    }
+
+    .brief-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brief-kpi {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background-color: var(--surface-subtle);
+    }
+
+    .brief-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .brief-kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .brief-kpi-val.danger {
+      color: var(--crit-text);
+    }
+
+    .brief-note-box {
+      margin-bottom: 24px;
+      padding: 14px 16px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .brief-note-box label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .brief-note-textarea {
+      width: 100%;
+      min-height: 62px;
+      resize: vertical;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      background-color: #ffffff;
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .brief-note-print {
+      display: none;
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .brief-section {
+      margin-bottom: 26px;
+    }
+
+    .brief-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .brief-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .risk-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .risk-card {
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background-color: #ffffff;
+    }
+
+    .risk-card.level-critical { border-left-color: var(--crit-solid); }
+    .risk-card.level-high { border-left-color: var(--high-solid); }
+    .risk-card.level-medium { border-left-color: var(--med-solid); }
+    .risk-card.level-low { border-left-color: var(--low-solid); }
+
+    .risk-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .risk-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .risk-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .risk-card-notes {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .factor-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .factor-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .brief-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    /* Watchlist Grid */
+    .watchlist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .asset-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .asset-card.flagged {
+      border-top: 3px solid var(--crit-solid);
+    }
+
+    .asset-card.watch {
+      border-top: 3px solid var(--high-solid);
+    }
+
+    .asset-card.clear {
+      border-top: 3px solid var(--ok-solid);
+      opacity: 0.85;
+    }
+
+    .asset-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .asset-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .asset-area {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .asset-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+
+    .asset-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      background-color: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Audit Log */
+    .audit-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background-color: #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .audit-action.act-CREATED { background: var(--accent-light); color: var(--accent); border-color: var(--accent-border); }
+    .audit-action.act-ACKNOWLEDGED { background: var(--ack-bg); color: var(--ack-text); border-color: var(--ack-border); }
+    .audit-action.act-CLOSED { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .audit-action.act-REOPENED { background: var(--high-bg); color: var(--high-text); border-color: var(--high-border); }
+    .audit-action.act-DELETED { background: var(--crit-bg); color: var(--crit-text); border-color: var(--crit-border); }
+    .audit-action.act-EDITED { background: var(--med-bg); color: var(--med-text); border-color: var(--med-border); }
+    .audit-action.act-BRIEF_EXPORTED { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+
+    /* Scoring Formula Legend */
+    .formula-box {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .formula-col strong {
+      display: block;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    /* Print Sign-off Block (visible only in print) */
+    .print-signoff {
+      display: none;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #94a3b8;
+    }
+
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 22px;
+      font-size: 12px;
+    }
+
+    .signoff-line {
+      border-top: 1px solid #0f172a;
+      padding-top: 6px;
+      color: #334155;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.58);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 480px;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--surface-subtle);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: var(--surface-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: #ffffff;
+      color: var(--text-primary);
+      font-size: 13.5px;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .form-field textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .live-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .detail-kv-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .detail-kv-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .detail-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+    }
+
+    .timeline-list {
+      border-left: 2px solid var(--border-color);
+      margin-left: 8px;
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-item {
+      position: relative;
+      font-size: 12.5px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--surface-bg);
+      border: 2px solid var(--accent);
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .timeline-detail {
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-left: 4px solid var(--sidebar-active);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      pointer-events: auto;
+      max-width: 360px;
+      animation: toastIn 0.18s ease;
+    }
+
+    .toast.error {
+      border-left-color: var(--crit-solid);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .brief-kpi-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .brief-two-col,
+      .watchlist-grid {
+        grid-template-columns: 1fr;
+      }
+      .formula-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .mobile-topbar {
+        display: flex;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .page-header {
+        padding: 16px;
+      }
+      .main-container {
+        padding: 16px 16px 32px;
+      }
+      .brief-sheet {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .brief-kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid,
+      .detail-kv-grid,
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+    }
+
+    /* Print-Friendly Brief View */
+    @page {
+      margin: 14mm;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .sidebar,
+      .mobile-topbar,
+      .sidebar-backdrop,
+      .page-header,
+      .no-print,
+      .modal-backdrop,
+      .toast-container {
+        display: none !important;
+      }
+
+      .main-area {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+
+      .main-container {
+        padding: 0 !important;
+        max-width: none !important;
+      }
+
+      .view-section {
+        display: none !important;
+      }
+
+      #view-brief {
+        display: block !important;
+      }
+
+      .brief-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .brief-kpi-row {
+        grid-template-columns: repeat(5, 1fr) !important;
+      }
+
+      .brief-two-col {
+        grid-template-columns: 1fr !important;
+      }
+
+      .brief-note-textarea {
+        display: none !important;
+      }
+
+      .brief-note-print {
+        display: block !important;
+      }
+
+      .risk-card,
+      .brief-kpi,
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-signoff {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- Mobile Top Bar -->
+  <header class="mobile-topbar no-print">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span style="font-weight:700;font-size:15px;">HandoverHQ</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="mobileNewBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Entry
+    </button>
+  </header>
+
+  <div class="app-shell">
+    <!-- Dark Sidebar -->
+    <aside class="sidebar no-print" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 14l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">HandoverHQ</div>
+          <div class="brand-sub">Shift Risk Brief</div>
+        </div>
+      </div>
+
+      <div class="sidebar-context">
+        <div class="context-group">
+          <label class="context-label" for="operatorInput">Active Operator</label>
+          <input type="text" id="operatorInput" class="context-input" maxlength="60" placeholder="e.g. M. Chen (Shift Lead)" />
+        </div>
+        <div class="context-group">
+          <label class="context-label" for="activeShiftSelect">Handover Window</label>
+          <select id="activeShiftSelect" class="context-select">
+            <option value="Day -> Swing">Day -&gt; Swing (14:00)</option>
+            <option value="Swing -> Night">Swing -&gt; Night (22:00)</option>
+            <option value="Night -> Day">Night -&gt; Day (06:00)</option>
+          </select>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Operations</div>
+        <button type="button" class="nav-btn active" data-view="dashboard">
+          <span class="nav-btn-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Register &amp; Stats</span>
+          </span>
+          <span class="nav-badge" id="navOpenBadge">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="brief">
+          <span class="nav-btn-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            <span>Prioritized Brief</span>
+          </span>
+          <span class="nav-badge alert" id="navOverdueBadge" style="display:none;">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="watchlist">
+          <span class="nav-btn-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Equipment Watchlist</span>
+          </span>
+          <span class="nav-badge" id="navWatchlistBadge">0</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="audit">
+          <span class="nav-btn-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Audit Log</span>
+          </span>
+          <span class="nav-badge" id="navAuditBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-action-btn" id="sidebarExportBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Brief (.md)
+        </button>
+        <button type="button" class="sidebar-action-btn" id="sidebarPrintBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print Handover Brief
+        </button>
+        <button type="button" class="sidebar-action-btn danger" id="sidebarResetBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          Reset Sample Data
+        </button>
+        <div class="storage-pill">
+          <span class="storage-dot"><span class="dot-ok"></span>Local Storage</span>
+          <span id="lastSavedLabel">Synced</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="page-header no-print">
+        <div class="page-title-wrap">
+          <h1 id="pageTitle">Shift Handover Register</h1>
+          <p class="page-subtitle" id="pageSubtitle">Automated risk prioritization across research lab and factory floor shifts.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary" id="headerCopyMdBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Brief
+          </button>
+          <button type="button" class="btn btn-secondary" id="headerExportBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export .md
+          </button>
+          <button type="button" class="btn btn-secondary" id="headerPrintBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Brief
+          </button>
+          <button type="button" class="btn btn-primary" id="headerNewEntryBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Handover Entry
+          </button>
+        </div>
+      </header>
+
+      <main class="main-container">
+        <!-- VIEW 1: DASHBOARD & REGISTER -->
+        <section id="view-dashboard" class="view-section active" aria-label="Register and Statistics">
+          <div class="stats-grid" id="statsGrid"></div>
+          <div id="priorityStripMount"></div>
+
+          <div class="panel">
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" class="search-input" placeholder="Search ID, equipment, title, owner, or notes..." aria-label="Search handover entries" />
+              </div>
+
+              <select id="filterRisk" class="filter-select" aria-label="Filter by risk level">
+                <option value="all">All Risk Levels</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+
+              <select id="filterStatus" class="filter-select" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="overdue">Overdue Only</option>
+                <option value="open">Open</option>
+                <option value="monitoring">Monitoring</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="closed">Closed</option>
+              </select>
+
+              <select id="filterArea" class="filter-select" aria-label="Filter by area">
+                <option value="all">All Areas</option>
+              </select>
+
+              <select id="sortOrder" class="filter-select" aria-label="Sort entries">
+                <option value="score_desc">Sort: Risk Score</option>
+                <option value="due_asc">Sort: Earliest Due</option>
+                <option value="risk_desc">Sort: Severity</option>
+                <option value="updated_desc">Sort: Recently Updated</option>
+              </select>
+
+              <button type="button" class="btn btn-subtle btn-sm" id="clearFiltersBtn" style="display:none;">
+                Clear Filters
+              </button>
+            </div>
+
+            <div class="filter-summary">
+              <span id="registerCountLabel">Showing 0 entries</span>
+              <span>Auto Risk Score combines Severity (0-45), Due Urgency (2-28), Status (2-15), and Operational Impact (2-12).</span>
+            </div>
+
+            <div class="table-wrap" id="registerTableMount"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PRIORITIZED BRIEF -->
+        <section id="view-brief" class="view-section" aria-label="Prioritized Shift Handover Brief">
+          <div class="brief-sheet" id="briefSheetMount"></div>
+        </section>
+
+        <!-- VIEW 3: EQUIPMENT WATCHLIST -->
+        <section id="view-watchlist" class="view-section" aria-label="Equipment Watchlist">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                Aggregated Equipment Watchlist
+              </h2>
+              <span style="font-size:12.5px;color:var(--text-secondary);" id="watchlistSummaryText">0 monitored assets</span>
+            </div>
+            <div class="panel-body">
+              <div class="watchlist-grid" id="watchlistGridMount"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: AUDIT LOG -->
+        <section id="view-audit" class="view-section" aria-label="Audit Log">
+          <div class="panel">
+            <div class="filter-bar">
+              <div class="search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="auditSearchInput" class="search-input" placeholder="Search operator, entry ID, equipment, or audit details..." aria-label="Search audit log" />
+              </div>
+              <select id="auditActionFilter" class="filter-select" aria-label="Filter audit events">
+                <option value="all">All Event Types</option>
+                <option value="CREATED">Created</option>
+                <option value="EDITED">Edited</option>
+                <option value="ACKNOWLEDGED">Acknowledged</option>
+                <option value="CLOSED">Closed</option>
+                <option value="REOPENED">Reopened</option>
+                <option value="DELETED">Deleted</option>
+                <option value="BRIEF_EXPORTED">Brief Exported</option>
+              </select>
+            </div>
+            <div class="table-wrap" id="auditTableMount"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ENTRY -->
+  <div class="modal-backdrop" id="entryModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="entryModalTitle">Add Handover Entry</h2>
+        <button type="button" class="btn-icon" data-close-modal="entryModalBackdrop" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="entryForm">
+        <div class="modal-body">
+          <input type="hidden" id="formEntryId" />
+
+          <div class="live-score-banner" id="formLiveScoreBanner">
+            <div>
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">Computed Auto Risk Score</div>
+              <div id="formScoreFactors" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Select fields to preview score</div>
+            </div>
+            <span class="score-pill score-med" id="formLiveScorePill">0 / 100</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="formTitle">Issue / Handover Summary *</label>
+              <input type="text" id="formTitle" required maxlength="140" placeholder="e.g. Fume hood sash airflow drop below 80 FPM" />
+            </div>
+
+            <div class="form-field">
+              <label for="formEquipment">Equipment / Asset *</label>
+              <input type="text" id="formEquipment" required maxlength="90" list="equipmentSuggestions" placeholder="e.g. CNC-02 (Haas VF-3 Mill)" />
+              <datalist id="equipmentSuggestions"></datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="formArea">Area / Zone *</label>
+              <input type="text" id="formArea" required maxlength="60" list="areaSuggestions" placeholder="e.g. Wet Chemistry Lab" />
+              <datalist id="areaSuggestions">
+                <option value="Wet Chemistry Lab"></option>
+                <option value="ISO-6 Cleanroom"></option>
+                <option value="Microbiology Lab"></option>
+                <option value="Analytical QC Lab"></option>
+                <option value="CNC Machining Bay"></option>
+                <option value="Packaging Line"></option>
+                <option value="Utilities &amp; HVAC"></option>
+                <option value="Assembly Floor"></option>
+              </datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="formFacilityType">Facility Domain</label>
+              <select id="formFacilityType">
+                <option value="Lab">Research Lab</option>
+                <option value="Factory">Factory Floor</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="formRiskLevel">Risk Level *</label>
+              <select id="formRiskLevel" required>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="formImpactType">Operational Impact Category</label>
+              <select id="formImpactType">
+                <option value="safety">Safety / Hazard (+12)</option>
+                <option value="production">Production / Yield (+9)</option>
+                <option value="compliance">Compliance / QC (+6)</option>
+                <option value="maintenance">Routine Maintenance (+2)</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="formStatus">Workflow Status *</label>
+              <select id="formStatus" required>
+                <option value="open">Open</option>
+                <option value="monitoring">Monitoring</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="formOwner">Assigned Owner *</label>
+              <input type="text" id="formOwner" required maxlength="60" placeholder="e.g. Marcus Vance" />
+            </div>
+
+            <div class="form-field">
+              <label for="formShift">Shift Window</label>
+              <select id="formShift">
+                <option value="Day -> Swing">Day -&gt; Swing</option>
+                <option value="Swing -> Night">Swing -&gt; Night</option>
+                <option value="Night -> Day">Night -&gt; Day</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label for="formDueTime">Due Date &amp; Time *</label>
+              <input type="datetime-local" id="formDueTime" required />
+            </div>
+
+            <div class="form-field full">
+              <label for="formNotes">Handover Notes &amp; Required Action</label>
+              <textarea id="formNotes" maxlength="800" placeholder="Include current containment status, measurements, staged parts, and exact next step for the incoming shift..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="entryModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="formSubmitBtn">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ENTRY DETAIL & WORKFLOW -->
+  <div class="modal-backdrop" id="detailModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="detailModalTitle">Handover Entry Details</h2>
+        <button type="button" class="btn-icon" data-close-modal="detailModalBackdrop" aria-label="Close detail modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: WORKFLOW ACTION (ACKNOWLEDGE / CLOSE / REOPEN) -->
+  <div class="modal-backdrop" id="workflowModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="workflowModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="workflowModalTitle">Update Workflow Status</h2>
+        <button type="button" class="btn-icon" data-close-modal="workflowModalBackdrop" aria-label="Close workflow modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="workflowForm">
+        <div class="modal-body">
+          <input type="hidden" id="wfEntryId" />
+          <input type="hidden" id="wfActionType" />
+          <p id="wfDescription" style="margin:0 0 14px;color:var(--text-secondary);font-size:13px;"></p>
+
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="wfActor">Operator Name *</label>
+            <input type="text" id="wfActor" required maxlength="60" />
+          </div>
+
+          <div class="form-field">
+            <label for="wfNote" id="wfNoteLabel">Handover / Resolution Note</label>
+            <textarea id="wfNote" maxlength="400" placeholder="Record verification details, interim controls, or corrective action taken..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="workflowModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="wfSubmitBtn">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE / RESET -->
+  <div class="modal-backdrop" id="confirmModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">Confirm Action</h2>
+        <button type="button" class="btn-icon" data-close-modal="confirmModalBackdrop" aria-label="Close confirmation modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalText" style="margin:0;color:var(--text-secondary);font-size:13.5px;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmModalBackdrop">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmModalActionBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container no-print" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "handoverhq_state_v1";
+
+      var RISK_WEIGHTS = {
+        critical: 45,
+        high: 32,
+        medium: 18,
+        low: 8
+      };
+
+      var RISK_ORDER = {
+        critical: 4,
+        high: 3,
+        medium: 2,
+        low: 1
+      };
+
+      var STATUS_WEIGHTS = {
+        open: 15,
+        monitoring: 9,
+        acknowledged: 2,
+        closed: 0
+      };
+
+      var IMPACT_META = {
+        safety: { label: "Safety / Hazard", points: 12 },
+        production: { label: "Production / Yield", points: 9 },
+        compliance: { label: "Compliance / QC", points: 6 },
+        maintenance: { label: "Routine Maintenance", points: 2 }
+      };
+
+      var STATUS_LABELS = {
+        open: "Open",
+        monitoring: "Monitoring",
+        acknowledged: "Acknowledged",
+        closed: "Closed"
+      };
+
+      var RISK_LABELS = {
+        critical: "Critical",
+        high: "High",
+        medium: "Medium",
+        low: "Low"
+      };
+
+      var uiState = {
+        view: "dashboard",
+        search: "",
+        filterRisk: "all",
+        filterStatus: "all",
+        filterArea: "all",
+        sortOrder: "score_desc",
+        auditSearch: "",
+        auditAction: "all",
+        pendingConfirm: null
+      };
+
+      var appState = loadState();
+
+      function hoursFromNowISO(hoursOffset) {
+        var dt = new Date(Date.now() + hoursOffset * 3600000);
+        dt.setSeconds(0, 0);
+        return dt.toISOString();
+      }
+
+      function createSeedState() {
+        var now = Date.now();
+        var entries = [
+          {
+            id: "HO-101",
+            title: "Fume hood sash airflow drop below 80 FPM",
+            equipment: "FH-04 (Ducted Fume Hood #4)",
+            area: "Wet Chemistry Lab",
+            facilityType: "Lab",
+            riskLevel: "critical",
+            impactType: "safety",
+            status: "open",
+            owner: "Dr. Elena Rostova",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(-3.5),
+            notes: "Face velocity alarm tripped at 72 FPM during solvent distillation. Sash locked at 10 cm stop; volatile work paused until Facilities inspects exhaust damper.",
+            createdAt: new Date(now - 5.5 * 3600000).toISOString(),
+            updatedAt: new Date(now - 3.5 * 3600000).toISOString(),
+            acknowledgedAt: null,
+            acknowledgedBy: null,
+            ackNote: "",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-102",
+            title: "CNC spindle bearing thermal drift (+14 C above baseline)",
+            equipment: "CNC-02 (Haas VF-3 Mill)",
+            area: "CNC Machining Bay",
+            facilityType: "Factory",
+            riskLevel: "critical",
+            impactType: "production",
+            status: "open",
+            owner: "Marcus Vance",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(1.5),
+            notes: "Spindle nose reached 61 C during titanium housing roughing pass. Feed rate capped at 70%. Incoming machinist must run vibration check before batch #44B.",
+            createdAt: new Date(now - 3.0 * 3600000).toISOString(),
+            updatedAt: new Date(now - 1.2 * 3600000).toISOString(),
+            acknowledgedAt: null,
+            acknowledgedBy: null,
+            ackNote: "",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-103",
+            title: "Cleanroom HEPA differential pressure fluctuation",
+            equipment: "AHU-CR1 (Cleanroom Air Handler)",
+            area: "ISO-6 Cleanroom",
+            facilityType: "Lab",
+            riskLevel: "high",
+            impactType: "compliance",
+            status: "monitoring",
+            owner: "Priya Nair",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(-1.25),
+            notes: "Positive pressure dipped from +18 Pa to +11 Pa twice during shift change. Pre-filter bank staged for replacement; record magnehelic reading every 30 minutes.",
+            createdAt: new Date(now - 4.2 * 3600000).toISOString(),
+            updatedAt: new Date(now - 1.8 * 3600000).toISOString(),
+            acknowledgedAt: null,
+            acknowledgedBy: null,
+            ackNote: "",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-104",
+            title: "Autoclave door gasket slow steam weep on cycle 3",
+            equipment: "AC-01 (Tuttnauer Steam Autoclave)",
+            area: "Microbiology Lab",
+            facilityType: "Lab",
+            riskLevel: "high",
+            impactType: "safety",
+            status: "acknowledged",
+            owner: "David Kim",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(3.0),
+            notes: "Minor condensate weeping observed at lower seal during 121 C sterilization cycle. Spare silicone gasket staged in Maintenance Cabinet B2; swap before evening media run.",
+            createdAt: new Date(now - 4.0 * 3600000).toISOString(),
+            updatedAt: new Date(now - 0.8 * 3600000).toISOString(),
+            acknowledgedAt: new Date(now - 0.8 * 3600000).toISOString(),
+            acknowledgedBy: "M. Chen (Shift Lead)",
+            ackNote: "Gasket verified in Cabinet B2; maintenance slot booked for 15:00.",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-105",
+            title: "HPLC column backpressure spike & baseline noise",
+            equipment: "HPLC-03 (Agilent 1260 Infinity)",
+            area: "Analytical QC Lab",
+            facilityType: "Lab",
+            riskLevel: "medium",
+            impactType: "compliance",
+            status: "open",
+            owner: "Hannah Lindqvist",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(-0.75),
+            notes: "Backpressure climbed from 145 bar to 215 bar on Assay Lot 209. Inline guard filter likely fouled; flush with 50:50 ACN/water and verify system suitability.",
+            createdAt: new Date(now - 2.8 * 3600000).toISOString(),
+            updatedAt: new Date(now - 1.5 * 3600000).toISOString(),
+            acknowledgedAt: null,
+            acknowledgedBy: null,
+            ackNote: "",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-106",
+            title: "Coolant concentration below target on CNC-02 sump (4.2% Brix)",
+            equipment: "CNC-02 (Haas VF-3 Mill)",
+            area: "CNC Machining Bay",
+            facilityType: "Factory",
+            riskLevel: "medium",
+            impactType: "production",
+            status: "monitoring",
+            owner: "Marcus Vance",
+            shift: "Day -> Swing",
+            dueTime: hoursFromNowISO(4.5),
+            notes: "Refractometer check read 4.2% vs 6.5-8.0% target range. Concentrate drum staged beside bay; skim tramp oil before topping up 4 L neat coolant.",
+            createdAt: new Date(now - 2.2 * 3600000).toISOString(),
+            updatedAt: new Date(now - 1.0 * 3600000).toISOString(),
+            acknowledgedAt: null,
+            acknowledgedBy: null,
+            ackNote: "",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-107",
+            title: "Heat-sealer dwell timer drift on Pouch Line 2",
+            equipment: "PKG-HS2 (Rotary Heat Sealer #2)",
+            area: "Packaging Line",
+            facilityType: "Factory",
+            riskLevel: "high",
+            impactType: "production",
+            status: "acknowledged",
+            owner: "Carlos Mendez",
+            shift: "Swing -> Night",
+            dueTime: hoursFromNowISO(5.0),
+            notes: "3 of 50 burst-test pouches showed weak peel strength on right jaw. Thermocouple verified at 165 C; recalibrate PLC dwell relay and run 10-unit QC pull test.",
+            createdAt: new Date(now - 3.6 * 3600000).toISOString(),
+            updatedAt: new Date(now - 0.5 * 3600000).toISOString(),
+            acknowledgedAt: new Date(now - 0.5 * 3600000).toISOString(),
+            acknowledgedBy: "M. Chen (Shift Lead)",
+            ackNote: "Incoming packaging technician briefed; Lot 88 held pending pull test.",
+            closedAt: null,
+            closedBy: null,
+            closeNote: ""
+          },
+          {
+            id: "HO-108",
+            title: "Compressed air dryer dew point sensor calibration check",
+            equipment: "COMP-01 (Atlas Copco Dryer)",
+            area: "Utilities & HVAC",
+            facilityType: "Factory",
+            riskLevel: "low",
+            impactType: "maintenance",
+            status: "closed",
+            owner: "Samira Okafor",
+            shift: "Night -> Day",
+            dueTime: hoursFromNowISO(-5.0),
+            notes: "Scheduled dew point verification against portable hygrometer completed (-41 C vs -40 C spec). Condensate auto-drain tested clean; returned to normal service.",
+            createdAt: new Date(now - 8.5 * 3600000).toISOString(),
+            updatedAt: new Date(now - 5.2 * 3600000).toISOString(),
+            acknowledgedAt: new Date(now - 6.0 * 3600000).toISOString(),
+            acknowledgedBy: "Samira Okafor",
+            ackNote: "Started calibration walkdown with portable reference meter.",
+            closedAt: new Date(now - 5.2 * 3600000).toISOString(),
+            closedBy: "Samira Okafor",
+            closeNote: "Verified -41 C dew point and clean condensate drain. Returned to service."
+          }
+        ];
+
+        var auditLog = [
+          {
+            id: "AUD-1006",
+            timestamp: new Date(now - 0.5 * 3600000).toISOString(),
+            action: "ACKNOWLEDGED",
+            actor: "M. Chen (Shift Lead)",
+            entryId: "HO-107",
+            equipment: "PKG-HS2 (Rotary Heat Sealer #2)",
+            details: "Acknowledged shift handover. Note: Incoming packaging technician briefed; Lot 88 held pending pull test."
+          },
+          {
+            id: "AUD-1005",
+            timestamp: new Date(now - 0.8 * 3600000).toISOString(),
+            action: "ACKNOWLEDGED",
+            actor: "M. Chen (Shift Lead)",
+            entryId: "HO-104",
+            equipment: "AC-01 (Tuttnauer Steam Autoclave)",
+            details: "Acknowledged shift handover. Note: Gasket verified in Cabinet B2; maintenance slot booked for 15:00."
+          },
+          {
+            id: "AUD-1004",
+            timestamp: new Date(now - 2.2 * 3600000).toISOString(),
+            action: "CREATED",
+            actor: "Marcus Vance",
+            entryId: "HO-106",
+            equipment: "CNC-02 (Haas VF-3 Mill)",
+            details: "Logged Medium risk item in CNC Machining Bay (Monitoring)."
+          },
+          {
+            id: "AUD-1003",
+            timestamp: new Date(now - 3.0 * 3600000).toISOString(),
+            action: "CREATED",
+            actor: "Marcus Vance",
+            entryId: "HO-102",
+            equipment: "CNC-02 (Haas VF-3 Mill)",
+            details: "Logged Critical risk item in CNC Machining Bay (Open)."
+          },
+          {
+            id: "AUD-1002",
+            timestamp: new Date(now - 5.2 * 3600000).toISOString(),
+            action: "CLOSED",
+            actor: "Samira Okafor",
+            entryId: "HO-108",
+            equipment: "COMP-01 (Atlas Copco Dryer)",
+            details: "Closed item. Resolution: Verified -41 C dew point and clean condensate drain. Returned to service."
+          },
+          {
+            id: "AUD-1001",
+            timestamp: new Date(now - 5.5 * 3600000).toISOString(),
+            action: "CREATED",
+            actor: "Dr. Elena Rostova",
+            entryId: "HO-101",
+            equipment: "FH-04 (Ducted Fume Hood #4)",
+            details: "Logged Critical risk item in Wet Chemistry Lab (Open)."
+          }
+        ];
+
+        return {
+          version: 1,
+          operator: "M. Chen (Shift Lead)",
+          activeShift: "Day -> Swing",
+          briefSummaryNote: "Prioritize FH-04 airflow isolation and CNC-02 spindle inspection at shift start. Facilities engineer expected in Wet Chemistry Lab at 14:30.",
+          nextEntryNumber: 109,
+          nextAuditNumber: 1007,
+          entries: entries,
+          auditLog: auditLog
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            var seeded = createSeedState();
+            saveStateToStorage(seeded);
+            return seeded;
+          }
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.entries) || !Array.isArray(parsed.auditLog)) {
+            var fallback = createSeedState();
+            saveStateToStorage(fallback);
+            return fallback;
+          }
+          return parsed;
+        } catch (err) {
+          return createSeedState();
+        }
+      }
+
+      function saveStateToStorage(stateObj) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+          var savedEl = document.getElementById("lastSavedLabel");
+          if (savedEl) {
+            savedEl.textContent = "Saved " + formatTimeShort(new Date());
+          }
+        } catch (err) {
+          // Ignore storage quota / private mode failures gracefully
+        }
+      }
+
+      function persist() {
+        saveStateToStorage(appState);
+      }
+
+      function addAudit(action, entryId, equipment, details, actorOverride) {
+        var actor = (actorOverride || appState.operator || "Shift Operator").trim();
+        var rec = {
+          id: "AUD-" + appState.nextAuditNumber,
+          timestamp: new Date().toISOString(),
+          action: action,
+          actor: actor,
+          entryId: entryId || "-",
+          equipment: equipment || "-",
+          details: details || ""
+        };
+        appState.nextAuditNumber += 1;
+        appState.auditLog.unshift(rec);
+        if (appState.auditLog.length > 400) {
+          appState.auditLog.length = 400;
+        }
+      }
+
+      /* Automatic Risk Scoring Engine */
+      function isEntryOverdue(entry, refNowMs) {
+        if (!entry || entry.status === "closed") return false;
+        var dueMs = new Date(entry.dueTime).getTime();
+        if (isNaN(dueMs)) return false;
+        return dueMs < (refNowMs || Date.now());
+      }
+
+      function calculateRiskScore(entry, refNowMs) {
+        if (!entry || entry.status === "closed") {
+          return {
+            total: 0,
+            tier: "done",
+            overdue: false,
+            hoursDiff: 0,
+            factors: [{ label: "Closed / Resolved", points: 0 }]
+          };
+        }
+
+        var nowMs = refNowMs || Date.now();
+        var dueMs = new Date(entry.dueTime).getTime();
+        var hoursDiff = isNaN(dueMs) ? 12 : (dueMs - nowMs) / 3600000;
+        var overdue = hoursDiff < 0;
+
+        var factors = [];
+        var severityPts = RISK_WEIGHTS[entry.riskLevel] || 18;
+        factors.push({ label: (RISK_LABELS[entry.riskLevel] || "Medium") + " Risk", points: severityPts });
+
+        var urgencyPts = 2;
+        var urgencyLabel = "Due > 6h";
+        if (hoursDiff < -4) {
+          urgencyPts = 28;
+          urgencyLabel = "Overdue > 4h";
+        } else if (hoursDiff < 0) {
+          urgencyPts = 22;
+          urgencyLabel = "Overdue";
+        } else if (hoursDiff <= 2) {
+          urgencyPts = 14;
+          urgencyLabel = "Due <= 2h";
+        } else if (hoursDiff <= 6) {
+          urgencyPts = 8;
+          urgencyLabel = "Due <= 6h";
+        }
+        factors.push({ label: urgencyLabel, points: urgencyPts });
+
+        var statusPts = STATUS_WEIGHTS[entry.status] !== undefined ? STATUS_WEIGHTS[entry.status] : 9;
+        factors.push({ label: "Status: " + (STATUS_LABELS[entry.status] || entry.status), points: statusPts });
+
+        var impactInfo = IMPACT_META[entry.impactType] || IMPACT_META.maintenance;
+        factors.push({ label: impactInfo.label, points: impactInfo.points });
+
+        var total = Math.min(100, severityPts + urgencyPts + statusPts + impactInfo.points);
+        var tier = "low";
+        if (total >= 75) tier = "crit";
+        else if (total >= 55) tier = "high";
+        else if (total >= 35) tier = "med";
+
+        return {
+          total: total,
+          tier: tier,
+          overdue: overdue,
+          hoursDiff: hoursDiff,
+          factors: factors
+        };
+      }
+
+      function computeDashboardStats(entries, refNowMs) {
+        var nowMs = refNowMs || Date.now();
+        var total = entries.length;
+        var active = [];
+        var overdue = [];
+        var criticalActive = 0;
+        var highActive = 0;
+        var closedCount = 0;
+        var acknowledgedCount = 0;
+        var activeAcknowledged = 0;
+        var peakScore = 0;
+        var activeEquipmentMap = {};
+
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          var sc = calculateRiskScore(e, nowMs);
+          if (e.status === "closed") {
+            closedCount += 1;
+            acknowledgedCount += 1;
+          } else {
+            active.push({ entry: e, score: sc });
+            if (e.riskLevel === "critical") criticalActive += 1;
+            if (e.riskLevel === "high") highActive += 1;
+            if (sc.overdue) overdue.push({ entry: e, score: sc });
+            if (e.status === "acknowledged" || e.acknowledgedAt) {
+              acknowledgedCount += 1;
+              activeAcknowledged += 1;
+            }
+            if (sc.total > peakScore) peakScore = sc.total;
+            activeEquipmentMap[e.equipment] = true;
+          }
+        }
+
+        var acknowledgedRate = total === 0 ? 100 : Math.round((acknowledgedCount / total) * 100);
+        var activeAckRate = active.length === 0 ? 100 : Math.round((activeAcknowledged / active.length) * 100);
+
+        return {
+          total: total,
+          openRisks: active.length,
+          criticalActive: criticalActive,
+          highActive: highActive,
+          overdueCount: overdue.length,
+          closedCount: closedCount,
+          acknowledgedCount: acknowledgedCount,
+          activeAcknowledged: activeAcknowledged,
+          acknowledgedRate: acknowledgedRate,
+          activeAckRate: activeAckRate,
+          peakScore: peakScore,
+          watchlistCount: Object.keys(activeEquipmentMap).length
+        };
+      }
+
+      function buildEquipmentWatchlist(entries, refNowMs) {
+        var nowMs = refNowMs || Date.now();
+        var map = {};
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          var sc = calculateRiskScore(e, nowMs);
+          var key = (e.equipment || "Unassigned Asset").trim();
+          if (!map[key]) {
+            map[key] = {
+              equipment: key,
+              area: e.area,
+              facilityType: e.facilityType,
+              activeItems: [],
+              closedItems: [],
+              maxScore: 0,
+              overdueCount: 0,
+              highestRisk: "low"
+            };
+          }
+          if (e.status === "closed") {
+            map[key].closedItems.push({ entry: e, score: sc });
+          } else {
+            map[key].activeItems.push({ entry: e, score: sc });
+            if (sc.total > map[key].maxScore) map[key].maxScore = sc.total;
+            if (sc.overdue) map[key].overdueCount += 1;
+            if ((RISK_ORDER[e.riskLevel] || 0) > (RISK_ORDER[map[key].highestRisk] || 0)) {
+              map[key].highestRisk = e.riskLevel;
+            }
+          }
+        }
+
+        var list = Object.keys(map).map(function (k) { return map[k]; });
+        list.sort(function (a, b) {
+          if (b.activeItems.length === 0 && a.activeItems.length > 0) return -1;
+          if (a.activeItems.length === 0 && b.activeItems.length > 0) return 1;
+          if (b.maxScore !== a.maxScore) return b.maxScore - a.maxScore;
+          if (b.activeItems.length !== a.activeItems.length) return b.activeItems.length - a.activeItems.length;
+          return a.equipment.localeCompare(b.equipment);
+        });
+
+        for (var j = 0; j < list.length; j++) {
+          list[j].activeItems.sort(function (x, y) { return y.score.total - x.score.total; });
+        }
+
+        return list;
+      }
+
+      function generateBriefModel(refNowMs) {
+        var nowMs = refNowMs || Date.now();
+        var stats = computeDashboardStats(appState.entries, nowMs);
+        var scoredAll = appState.entries.map(function (e) {
+          return { entry: e, score: calculateRiskScore(e, nowMs) };
+        });
+
+        var activeScored = scoredAll.filter(function (x) { return x.entry.status !== "closed"; });
+        activeScored.sort(function (a, b) {
+          if (b.score.total !== a.score.total) return b.score.total - a.score.total;
+          return new Date(a.entry.dueTime).getTime() - new Date(b.entry.dueTime).getTime();
+        });
+
+        var topRisks = activeScored.slice(0, 5);
+
+        var overdueItems = activeScored.filter(function (x) { return x.score.overdue; });
+        overdueItems.sort(function (a, b) {
+          return new Date(a.entry.dueTime).getTime() - new Date(b.entry.dueTime).getTime();
+        });
+
+        var closedItems = scoredAll.filter(function (x) { return x.entry.status === "closed"; });
+        var watchlist = buildEquipmentWatchlist(appState.entries, nowMs).filter(function (w) {
+          return w.activeItems.length > 0;
+        });
+
+        var readiness = "Ready for Handover";
+        var readinessTone = "ok";
+        if (stats.criticalActive > 0 || stats.overdueCount > 0) {
+          readiness = "Action Required";
+          readinessTone = "crit";
+        } else if (stats.openRisks > 0 && stats.activeAckRate < 100) {
+          readiness = "Pending Acknowledgement";
+          readinessTone = "warn";
+        }
+
+        return {
+          generatedAt: new Date(nowMs),
+          shift: appState.activeShift,
+          operator: appState.operator,
+          summaryNote: appState.briefSummaryNote,
+          readiness: readiness,
+          readinessTone: readinessTone,
+          stats: stats,
+          topRisks: topRisks,
+          overdueItems: overdueItems,
+          watchlist: watchlist,
+          activeItems: activeScored,
+          closedItems: closedItems
+        };
+      }
+
+      /* Formatting & Escaping Helpers */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function formatTimeShort(date) {
+        var d = date instanceof Date ? date : new Date(date);
+        if (isNaN(d.getTime())) return "--:--";
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function formatDateTime(isoStr) {
+        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "Invalid date";
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return months[d.getMonth()] + " " + pad2(d.getDate()) + ", " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function formatDateTimeFull(isoStr) {
+        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "Invalid date";
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function toDatetimeLocalValue(isoStr) {
+        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) d = new Date(Date.now() + 2 * 3600000);
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function formatRelativeDue(entry, refNowMs) {
+        if (entry.status === "closed") {
+          return { text: "Resolved", cls: "normal" };
+        }
+        var nowMs = refNowMs || Date.now();
+        var diffMin = Math.round((new Date(entry.dueTime).getTime() - nowMs) / 60000);
+        var absMin = Math.abs(diffMin);
+        var hrs = Math.floor(absMin / 60);
+        var mins = absMin % 60;
+        var span = hrs > 0 ? hrs + "h " + mins + "m" : mins + "m";
+
+        if (diffMin < 0) {
+          return { text: "Overdue by " + span, cls: "overdue" };
+        }
+        if (diffMin <= 120) {
+          return { text: "Due in " + span, cls: "soon" };
+        }
+        return { text: "Due in " + span, cls: "normal" };
+      }
+
+      /* Markdown Brief Exporter */
+      function buildMarkdownBrief() {
+        var model = generateBriefModel();
+        var lines = [];
+
+        lines.push("# HandoverHQ — Shift-Handover Risk Brief");
+        lines.push("");
+        lines.push("- **Handover Window:** " + model.shift);
+        lines.push("- **Prepared By:** " + model.operator);
+        lines.push("- **Generated:** " + formatDateTimeFull(model.generatedAt.toISOString()));
+        lines.push("- **Readiness Status:** " + model.readiness);
+        lines.push("");
+
+        lines.push("## Executive Summary");
+        lines.push("");
+        lines.push("| Metric | Value |");
+        lines.push("| --- | --- |");
+        lines.push("| Open Risks | " + model.stats.openRisks + " (" + model.stats.criticalActive + " Critical, " + model.stats.highActive + " High) |");
+        lines.push("| Overdue Items | " + model.stats.overdueCount + " |");
+        lines.push("| Acknowledged Rate (All Entries) | " + model.stats.acknowledgedRate + "% (" + model.stats.acknowledgedCount + " of " + model.stats.total + ") |");
+        lines.push("| Active Shift Acknowledged | " + model.stats.activeAckRate + "% (" + model.stats.activeAcknowledged + " of " + model.stats.openRisks + ") |");
+        lines.push("| Peak Auto Risk Score | " + model.stats.peakScore + " / 100 |");
+        lines.push("| Equipment on Watchlist | " + model.stats.watchlistCount + " |");
+        lines.push("");
+
+        if (model.summaryNote && model.summaryNote.trim()) {
+          lines.push("### Shift Lead Brief Note");
+          lines.push("");
+          lines.push("> " + model.summaryNote.trim().replace(/\n/g, "\n> "));
+          lines.push("");
+        }
+
+        lines.push("## 1. Top Prioritized Risks");
+        lines.push("");
+        if (model.topRisks.length === 0) {
+          lines.push("No active risks open for this shift.");
+          lines.push("");
+        } else {
+          for (var i = 0; i < model.topRisks.length; i++) {
+            var item = model.topRisks[i];
+            var e = item.entry;
+            var sc = item.score;
+            var rel = formatRelativeDue(e);
+            lines.push("### " + (i + 1) + ". [" + e.id + "] " + e.title + " (Score: " + sc.total + "/100)");
+            lines.push("- **Risk / Status:** " + RISK_LABELS[e.riskLevel] + " | " + STATUS_LABELS[e.status] + (sc.overdue ? " | OVERDUE" : ""));
+            lines.push("- **Equipment / Area:** " + e.equipment + " (" + e.area + ", " + e.facilityType + ")");
+            lines.push("- **Owner / Due:** " + e.owner + " | " + formatDateTimeFull(e.dueTime) + " (" + rel.text + ")");
+            lines.push("- **Score Factors:** " + sc.factors.map(function (f) { return f.label + " (+" + f.points + ")"; }).join(", "));
+            if (e.notes) {
+              lines.push("- **Action / Notes:** " + e.notes);
+            }
+            if (e.ackNote) {
+              lines.push("- **Acknowledgement Note:** " + e.ackNote + " (" + e.acknowledgedBy + ")");
+            }
+            lines.push("");
+          }
+        }
+
+        lines.push("## 2. Overdue Items");
+        lines.push("");
+        if (model.overdueItems.length === 0) {
+          lines.push("No overdue active items.");
+          lines.push("");
+        } else {
+          lines.push("| ID | Score | Issue | Equipment | Owner | Overdue Status |");
+          lines.push("| --- | --- | --- | --- | --- | --- |");
+          for (var j = 0; j < model.overdueItems.length; j++) {
+            var ov = model.overdueItems[j];
+            lines.push(
+              "| " + ov.entry.id +
+              " | " + ov.score.total +
+              " | " + mdCell(ov.entry.title) +
+              " | " + mdCell(ov.entry.equipment) +
+              " | " + mdCell(ov.entry.owner) +
+              " | " + mdCell(formatRelativeDue(ov.entry).text) + " |"
+            );
+          }
+          lines.push("");
+        }
+
+        lines.push("## 3. Equipment Watchlist");
+        lines.push("");
+        if (model.watchlist.length === 0) {
+          lines.push("No equipment currently flagged on watchlist.");
+          lines.push("");
+        } else {
+          lines.push("| Equipment | Area | Active Issues | Peak Score | Overdue | Linked IDs |");
+          lines.push("| --- | --- | --- | --- | --- | --- |");
+          for (var k = 0; k < model.watchlist.length; k++) {
+            var w = model.watchlist[k];
+            var ids = w.activeItems.map(function (x) { return x.entry.id; }).join(", ");
+            lines.push(
+              "| " + mdCell(w.equipment) +
+              " | " + mdCell(w.area) +
+              " | " + w.activeItems.length +
+              " | " + w.maxScore + "/100" +
+              " | " + w.overdueCount +
+              " | " + ids + " |"
+            );
+          }
+          lines.push("");
+        }
+
+        lines.push("## 4. Full Active Handover Register");
+        lines.push("");
+        if (model.activeItems.length === 0) {
+          lines.push("All handover entries are closed.");
+          lines.push("");
+        } else {
+          lines.push("| ID | Score | Risk | Status | Equipment | Area | Owner | Due Time |");
+          lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
+          for (var m = 0; m < model.activeItems.length; m++) {
+            var act = model.activeItems[m];
+            lines.push(
+              "| " + act.entry.id +
+              " | " + act.score.total +
+              " | " + RISK_LABELS[act.entry.riskLevel] +
+              " | " + STATUS_LABELS[act.entry.status] +
+              " | " + mdCell(act.entry.equipment) +
+              " | " + mdCell(act.entry.area) +
+              " | " + mdCell(act.entry.owner) +
+              " | " + formatDateTimeFull(act.entry.dueTime) + " |"
+            );
+          }
+          lines.push("");
+        }
+
+        lines.push("## 5. Closed / Resolved Entries");
+        lines.push("");
+        if (model.closedItems.length === 0) {
+          lines.push("None recorded.");
+          lines.push("");
+        } else {
+          for (var c = 0; c < model.closedItems.length; c++) {
+            var cl = model.closedItems[c].entry;
+            lines.push("- **" + cl.id + "** (" + cl.equipment + "): " + cl.title + " — Closed by " + (cl.closedBy || cl.owner) + (cl.closeNote ? " (" + cl.closeNote + ")" : ""));
+          }
+          lines.push("");
+        }
+
+        lines.push("## 6. Recent Audit Trail");
+        lines.push("");
+        var recentAudit = appState.auditLog.slice(0, 10);
+        if (recentAudit.length === 0) {
+          lines.push("No audit events recorded.");
+        } else {
+          for (var a = 0; a < recentAudit.length; a++) {
+            var ev = recentAudit[a];
+            lines.push("- `" + formatDateTimeFull(ev.timestamp) + "` **" + ev.action + "** [" + ev.entryId + "] by " + ev.actor + " — " + ev.details);
+          }
+        }
+        lines.push("");
+        lines.push("---");
+        lines.push("_Generated by HandoverHQ — Shift-Handover Risk Brief Tool_");
+
+        return lines.join("\n");
+      }
+
+      function mdCell(text) {
+        return String(text || "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+      }
+
+      function exportBriefMarkdown() {
+        var md = buildMarkdownBrief();
+        var now = new Date();
+        var fname = "handoverhq-brief-" +
+          now.getFullYear() + "-" +
+          pad2(now.getMonth() + 1) + "-" +
+          pad2(now.getDate()) + "-" +
+          pad2(now.getHours()) + pad2(now.getMinutes()) + ".md";
+
+        var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = fname;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+        addAudit("BRIEF_EXPORTED", "BRIEF", "All Active Assets", "Exported shift brief as Markdown (" + fname + ").");
+        persist();
+        renderAll();
+        showToast("Downloaded " + fname);
+      }
+
+      function copyBriefMarkdown() {
+        var md = buildMarkdownBrief();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            showToast("Markdown brief copied to clipboard.");
+          }).catch(function () {
+            fallbackCopyText(md);
+          });
+        } else {
+          fallbackCopyText(md);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Markdown brief copied to clipboard.");
+        } catch (err) {
+          showToast("Copy unavailable in this browser; use Export .md instead.", true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function triggerPrintBrief() {
+        switchView("brief");
+        setTimeout(function () {
+          window.print();
+        }, 120);
+      }
+
+      /* Filtering & Sorting */
+      function getFilteredEntries() {
+        var nowMs = Date.now();
+        var q = uiState.search.trim().toLowerCase();
+        var list = [];
+
+        for (var i = 0; i < appState.entries.length; i++) {
+          var e = appState.entries[i];
+          var sc = calculateRiskScore(e, nowMs);
+
+          if (uiState.filterRisk !== "all" && e.riskLevel !== uiState.filterRisk) continue;
+          if (uiState.filterArea !== "all" && e.area !== uiState.filterArea) continue;
+
+          if (uiState.filterStatus === "active") {
+            if (e.status === "closed") continue;
+          } else if (uiState.filterStatus === "overdue") {
+            if (!sc.overdue) continue;
+          } else if (uiState.filterStatus !== "all" && e.status !== uiState.filterStatus) {
+            continue;
+          }
+
+          if (q) {
+            var hay = [
+              e.id, e.title, e.equipment, e.area, e.facilityType,
+              e.owner, e.shift, e.notes, e.status, e.riskLevel
+            ].join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) continue;
+          }
+
+          list.push({ entry: e, score: sc });
+        }
+
+        list.sort(function (a, b) {
+          if (uiState.sortOrder === "score_desc") {
+            if (b.score.total !== a.score.total) return b.score.total - a.score.total;
+            return new Date(a.entry.dueTime).getTime() - new Date(b.entry.dueTime).getTime();
+          }
+          if (uiState.sortOrder === "due_asc") {
+            if (a.entry.status === "closed" && b.entry.status !== "closed") return 1;
+            if (b.entry.status === "closed" && a.entry.status !== "closed") return -1;
+            return new Date(a.entry.dueTime).getTime() - new Date(b.entry.dueTime).getTime();
+          }
+          if (uiState.sortOrder === "risk_desc") {
+            var diff = (RISK_ORDER[b.entry.riskLevel] || 0) - (RISK_ORDER[a.entry.riskLevel] || 0);
+            if (diff !== 0) return diff;
+            return b.score.total - a.score.total;
+          }
+          if (uiState.sortOrder === "updated_desc") {
+            return new Date(b.entry.updatedAt).getTime() - new Date(a.entry.updatedAt).getTime();
+          }
+          return 0;
+        });
+
+        return list;
+      }
+
+      /* Rendering */
+      function renderAll() {
+        syncContextInputs();
+        syncAreaFilterOptions();
+        syncEquipmentDatalist();
+        renderSidebarBadges();
+        renderStats();
+        renderPriorityStrip();
+        renderRegisterTable();
+        renderBriefView();
+        renderWatchlistView();
+        renderAuditView();
+        updateHeaderTitle();
+      }
+
+      function syncContextInputs() {
+        var opInput = document.getElementById("operatorInput");
+        var shiftSel = document.getElementById("activeShiftSelect");
+        if (opInput && document.activeElement !== opInput) {
+          opInput.value = appState.operator || "";
+        }
+        if (shiftSel) {
+          shiftSel.value = appState.activeShift || "Day -> Swing";
+        }
+      }
+
+      function syncAreaFilterOptions() {
+        var select = document.getElementById("filterArea");
+        if (!select) return;
+        var current = uiState.filterArea;
+        var areasMap = {};
+        for (var i = 0; i < appState.entries.length; i++) {
+          if (appState.entries[i].area) areasMap[appState.entries[i].area] = true;
+        }
+        var areas = Object.keys(areasMap).sort();
+        var html = '<option value="all">All Areas</option>';
+        for (var j = 0; j < areas.length; j++) {
+          html += '<option value="' + escapeHtml(areas[j]) + '">' + escapeHtml(areas[j]) + "</option>";
+        }
+        select.innerHTML = html;
+        if (current !== "all" && !areasMap[current]) {
+          uiState.filterArea = "all";
+        }
+        select.value = uiState.filterArea;
+      }
+
+      function syncEquipmentDatalist() {
+        var dl = document.getElementById("equipmentSuggestions");
+        if (!dl) return;
+        var seen = {};
+        var html = "";
+        for (var i = 0; i < appState.entries.length; i++) {
+          var eq = appState.entries[i].equipment;
+          if (eq && !seen[eq]) {
+            seen[eq] = true;
+            html += '<option value="' + escapeHtml(eq) + '"></option>';
+          }
+        }
+        dl.innerHTML = html;
+      }
+
+      function renderSidebarBadges() {
+        var stats = computeDashboardStats(appState.entries);
+        document.getElementById("navOpenBadge").textContent = String(stats.openRisks);
+        var ovBadge = document.getElementById("navOverdueBadge");
+        if (stats.overdueCount > 0) {
+          ovBadge.textContent = stats.overdueCount + " overdue";
+          ovBadge.style.display = "inline-block";
+        } else {
+          ovBadge.style.display = "none";
+        }
+        document.getElementById("navWatchlistBadge").textContent = String(stats.watchlistCount);
+        document.getElementById("navAuditBadge").textContent = String(appState.auditLog.length);
+      }
+
+      function updateHeaderTitle() {
+        var titleEl = document.getElementById("pageTitle");
+        var subEl = document.getElementById("pageSubtitle");
+        if (uiState.view === "dashboard") {
+          titleEl.textContent = "Shift Handover Register";
+          subEl.textContent = "Active window: " + appState.activeShift + " — Automatic risk scoring across lab and factory zones.";
+        } else if (uiState.view === "brief") {
+          titleEl.textContent = "Prioritized Shift Brief";
+          subEl.textContent = "Auto-generated briefing covering top risks, overdue actions, and equipment watchlist.";
+        } else if (uiState.view === "watchlist") {
+          titleEl.textContent = "Equipment Watchlist";
+          subEl.textContent = "Assets aggregated by open risk count, peak risk score, and overdue obligations.";
+        } else if (uiState.view === "audit") {
+          titleEl.textContent = "Workflow Audit Log";
+          subEl.textContent = "Immutable-style shift trail of entries, edits, acknowledgements, closures, and brief exports.";
+        }
+      }
+
+      function renderStats() {
+        var stats = computeDashboardStats(appState.entries);
+        var mount = document.getElementById("statsGrid");
+        mount.innerHTML =
+          '<div class="stat-card ' + (stats.criticalActive > 0 ? "alert-accent" : "teal-accent") + '">' +
+            '<div class="stat-top">' +
+              '<span>Open Risks</span>' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+            '</div>' +
+            '<div class="stat-value">' + stats.openRisks + '</div>' +
+            '<div class="stat-meta">' +
+              '<span><strong>' + stats.criticalActive + '</strong> Critical</span>' +
+              '<span>&middot;</span>' +
+              '<span><strong>' + stats.highActive + '</strong> High</span>' +
+              '<span>&middot;</span>' +
+              '<span>' + stats.closedCount + ' Closed</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="stat-card ' + (stats.overdueCount > 0 ? "alert-accent" : "slate-accent") + '">' +
+            '<div class="stat-top">' +
+              '<span>Overdue Items</span>' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+            '</div>' +
+            '<div class="stat-value" style="' + (stats.overdueCount > 0 ? "color:var(--crit-text);" : "") + '">' + stats.overdueCount + '</div>' +
+            '<div class="stat-meta">' +
+              (stats.overdueCount > 0
+                ? '<span style="color:var(--crit-text);font-weight:600;">Immediate escalation required</span>'
+                : '<span>All active items within SLA</span>') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="stat-card teal-accent">' +
+            '<div class="stat-top">' +
+              '<span>Acknowledged Rate</span>' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' +
+            '</div>' +
+            '<div class="stat-value">' + stats.acknowledgedRate + '%</div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + stats.acknowledgedRate + '%;"></div></div>' +
+            '<div class="stat-meta">' +
+              '<span>' + stats.acknowledgedCount + ' of ' + stats.total + ' total</span>' +
+              '<span>&middot;</span>' +
+              '<span>' + stats.activeAcknowledged + '/' + stats.openRisks + ' active</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="stat-card ' + (stats.peakScore >= 75 ? "warn-accent" : "slate-accent") + '">' +
+            '<div class="stat-top">' +
+              '<span>Equipment Watchlist</span>' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>' +
+            '</div>' +
+            '<div class="stat-value">' + stats.watchlistCount + '</div>' +
+            '<div class="stat-meta">' +
+              '<span>Peak Risk Score: <strong>' + stats.peakScore + '/100</strong></span>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderPriorityStrip() {
+        var mount = document.getElementById("priorityStripMount");
+        var model = generateBriefModel();
+        if (model.topRisks.length === 0) {
+          mount.innerHTML =
+            '<div class="priority-strip calm">' +
+              '<div class="priority-strip-left">' +
+                '<div class="priority-icon">' +
+                  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="priority-title">Shift Register Clear</div>' +
+                  '<div class="priority-desc">No active risk entries pending. Ready for clean shift sign-off.</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="stripOpenBriefBtn">View Shift Brief</button>' +
+            '</div>';
+        } else {
+          var lead = model.topRisks[0];
+          mount.innerHTML =
+            '<div class="priority-strip">' +
+              '<div class="priority-strip-left">' +
+                '<div class="priority-icon">' +
+                  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="priority-title">Top Priority (' + lead.score.total + '/100): [' + escapeHtml(lead.entry.id) + '] ' + escapeHtml(lead.entry.title) + '</div>' +
+                  '<div class="priority-desc">' +
+                    escapeHtml(lead.entry.equipment) + ' &middot; ' + escapeHtml(lead.entry.area) +
+                    ' &middot; Owner: ' + escapeHtml(lead.entry.owner) +
+                    ' &middot; ' + escapeHtml(formatRelativeDue(lead.entry).text) +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-open-detail="' + escapeHtml(lead.entry.id) + '">Inspect Top Risk</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" id="stripOpenBriefBtn">Open Prioritized Brief</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        var briefBtn = document.getElementById("stripOpenBriefBtn");
+        if (briefBtn) {
+          briefBtn.addEventListener("click", function () { switchView("brief"); });
+        }
+      }
+
+      function renderRegisterTable() {
+        var items = getFilteredEntries();
+        var mount = document.getElementById("registerTableMount");
+        var countLabel = document.getElementById("registerCountLabel");
+        var clearBtn = document.getElementById("clearFiltersBtn");
+
+        var filtersActive = uiState.search.trim() !== "" ||
+          uiState.filterRisk !== "all" ||
+          uiState.filterStatus !== "all" ||
+          uiState.filterArea !== "all";
+        clearBtn.style.display = filtersActive ? "inline-flex" : "none";
+        countLabel.textContent = "Showing " + items.length + " of " + appState.entries.length + " handover entries";
+
+        if (items.length === 0) {
+          mount.innerHTML =
+            '<div class="empty-state">' +
+              '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+              '<h3>No handover entries match your current filters</h3>' +
+              '<p>Adjust your search query, clear active filters, or log a new shift handover item.</p>' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="emptyResetFiltersBtn">Reset Filters</button>' +
+            '</div>';
+          var btn = document.getElementById("emptyResetFiltersBtn");
+          if (btn) btn.addEventListener("click", clearFilters);
+          return;
+        }
+
+        var rows = "";
+        for (var i = 0; i < items.length; i++) {
+          var e = items[i].entry;
+          var sc = items[i].score;
+          var rel = formatRelativeDue(e);
+
+          var wfButtonHtml = "";
+          if (e.status === "open" || e.status === "monitoring") {
+            wfButtonHtml =
+              '<button type="button" class="btn btn-ack btn-sm" data-wf-action="ack" data-entry-id="' + escapeHtml(e.id) + '" title="Acknowledge handover">Ack</button>' +
+              '<button type="button" class="btn btn-close-item btn-sm" data-wf-action="close" data-entry-id="' + escapeHtml(e.id) + '" title="Close item">Close</button>';
+          } else if (e.status === "acknowledged") {
+            wfButtonHtml =
+              '<button type="button" class="btn btn-close-item btn-sm" data-wf-action="close" data-entry-id="' + escapeHtml(e.id) + '" title="Close item">Close</button>';
+          } else {
+            wfButtonHtml =
+              '<button type="button" class="btn btn-secondary btn-sm" data-wf-action="reopen" data-entry-id="' + escapeHtml(e.id) + '" title="Reopen item">Reopen</button>';
+          }
+
+          rows +=
+            '<tr class="' + (e.status === "closed" ? "row-closed" : "") + '">' +
+              '<td>' +
+                '<div class="score-cell">' +
+                  '<span class="score-pill score-' + sc.tier + '" title="Automatic risk score out of 100">' + sc.total + '</span>' +
+                  '<span class="badge badge-risk-' + escapeHtml(e.riskLevel) + '"><span class="badge-dot"></span>' + escapeHtml(RISK_LABELS[e.riskLevel]) + '</span>' +
+                '</div>' +
+              '</td>' +
+              '<td>' +
+                '<button type="button" class="entry-title-btn" data-open-detail="' + escapeHtml(e.id) + '">' + escapeHtml(e.title) + '</button>' +
+                '<div class="entry-meta-line">' +
+                  '<span class="mono-id">' + escapeHtml(e.id) + '</span>' +
+                  '<span>&middot;</span>' +
+                  '<strong>' + escapeHtml(e.equipment) + '</strong>' +
+                  '<span class="badge badge-tag">' + escapeHtml(e.area) + '</span>' +
+                  '<span class="badge badge-tag">' + escapeHtml(e.facilityType) + '</span>' +
+                '</div>' +
+                (e.notes ? '<div class="entry-notes-preview">' + escapeHtml(e.notes) + '</div>' : '') +
+              '</td>' +
+              '<td>' +
+                '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;">' +
+                  '<span class="badge badge-status-' + escapeHtml(e.status) + '">' + escapeHtml(STATUS_LABELS[e.status]) + '</span>' +
+                  (sc.overdue ? '<span class="badge badge-overdue">Overdue</span>' : '') +
+                '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div style="font-weight:600;color:var(--text-primary);white-space:nowrap;">' + escapeHtml(e.owner) + '</div>' +
+                '<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;white-space:nowrap;">' + escapeHtml(e.shift) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div class="due-main">' + escapeHtml(formatDateTime(e.dueTime)) + '</div>' +
+                '<div class="due-rel ' + rel.cls + '">' + escapeHtml(rel.text) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div class="row-actions">' +
+                  wfButtonHtml +
+                  '<button type="button" class="btn-icon" data-edit-entry="' + escapeHtml(e.id) + '" title="Edit entry" aria-label="Edit ' + escapeHtml(e.id) + '">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+                  '</button>' +
+                  '<button type="button" class="btn-icon danger" data-delete-entry="' + escapeHtml(e.id) + '" title="Delete entry" aria-label="Delete ' + escapeHtml(e.id) + '">' +
+                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+                  '</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>';
+        }
+
+        mount.innerHTML =
+          '<table class="data-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Score / Risk</th>' +
+                '<th>Handover Entry &amp; Equipment</th>' +
+                '<th>Status</th>' +
+                '<th>Owner / Shift</th>' +
+                '<th>Due Time</th>' +
+                '<th style="text-align:right;">Actions</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>';
+      }
+
+      function renderBriefView() {
+        var mount = document.getElementById("briefSheetMount");
+        var model = generateBriefModel();
+
+        var topRisksHtml = "";
+        if (model.topRisks.length === 0) {
+          topRisksHtml = '<div style="padding:14px;background:var(--surface-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-secondary);">No open risks require handover escalation.</div>';
+        } else {
+          topRisksHtml = '<div class="risk-card-list">';
+          for (var i = 0; i < model.topRisks.length; i++) {
+            var item = model.topRisks[i];
+            var e = item.entry;
+            var sc = item.score;
+            var rel = formatRelativeDue(e);
+            var factorHtml = sc.factors.map(function (f) {
+              return '<span class="factor-chip">' + escapeHtml(f.label) + ' +' + f.points + '</span>';
+            }).join("");
+
+            topRisksHtml +=
+              '<article class="risk-card level-' + escapeHtml(e.riskLevel) + '">' +
+                '<div class="risk-card-head">' +
+                  '<div>' +
+                    '<h3 class="risk-card-title">' + (i + 1) + '. [' + escapeHtml(e.id) + '] ' + escapeHtml(e.title) + '</h3>' +
+                    '<div class="risk-card-meta">' +
+                      '<span><strong>Equipment:</strong> ' + escapeHtml(e.equipment) + '</span>' +
+                      '<span>&middot;</span>' +
+                      '<span><strong>Area:</strong> ' + escapeHtml(e.area) + ' (' + escapeHtml(e.facilityType) + ')</span>' +
+                      '<span>&middot;</span>' +
+                      '<span><strong>Owner:</strong> ' + escapeHtml(e.owner) + '</span>' +
+                      '<span>&middot;</span>' +
+                      '<span class="due-rel ' + rel.cls + '" style="margin:0;">' + escapeHtml(formatDateTime(e.dueTime)) + ' (' + escapeHtml(rel.text) + ')</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    '<span class="score-pill score-' + sc.tier + '">Score ' + sc.total + '</span>' +
+                    '<span class="badge badge-status-' + escapeHtml(e.status) + '">' + escapeHtml(STATUS_LABELS[e.status]) + '</span>' +
+                    (sc.overdue ? '<span class="badge badge-overdue">Overdue</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                (e.notes ? '<p class="risk-card-notes">' + escapeHtml(e.notes) + '</p>' : '') +
+                (e.ackNote ? '<p class="risk-card-notes" style="color:var(--ack-text);"><strong>Acknowledgement (' + escapeHtml(e.acknowledgedBy) + '):</strong> ' + escapeHtml(e.ackNote) + '</p>' : '') +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                  '<div class="factor-chips">' + factorHtml + '</div>' +
+                  '<div class="no-print" style="display:flex;gap:6px;margin-top:8px;">' +
+                    (e.status === "open" || e.status === "monitoring"
+                      ? '<button type="button" class="btn btn-ack btn-sm" data-wf-action="ack" data-entry-id="' + escapeHtml(e.id) + '">Acknowledge</button>'
+                      : '') +
+                    '<button type="button" class="btn btn-close-item btn-sm" data-wf-action="close" data-entry-id="' + escapeHtml(e.id) + '">Close</button>' +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-open-detail="' + escapeHtml(e.id) + '">Details</button>' +
+                  '</div>' +
+                '</div>' +
+              '</article>';
+          }
+          topRisksHtml += '</div>';
+        }
+
+        var overdueHtml = "";
+        if (model.overdueItems.length === 0) {
+          overdueHtml = '<div style="padding:14px;background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--radius-md);color:var(--ok-text);font-size:13px;">Zero overdue items on the active shift register.</div>';
+        } else {
+          overdueHtml =
+            '<div class="table-wrap" style="border:1px solid var(--border-color);border-radius:var(--radius-md);">' +
+            '<table class="data-table"><thead><tr><th>ID</th><th>Issue &amp; Equipment</th><th>Owner</th><th>Overdue</th><th class="no-print" style="text-align:right;">Action</th></tr></thead><tbody>';
+          for (var j = 0; j < model.overdueItems.length; j++) {
+            var ov = model.overdueItems[j];
+            overdueHtml +=
+              '<tr>' +
+                '<td><span class="mono-id">' + escapeHtml(ov.entry.id) + '</span><div style="margin-top:4px;"><span class="score-pill score-' + ov.score.tier + '">' + ov.score.total + '</span></div></td>' +
+                '<td><strong>' + escapeHtml(ov.entry.title) + '</strong><div style="font-size:12px;color:var(--text-secondary);">' + escapeHtml(ov.entry.equipment) + ' &middot; ' + escapeHtml(ov.entry.area) + '</div></td>' +
+                '<td>' + escapeHtml(ov.entry.owner) + '</td>' +
+                '<td><span class="due-rel overdue" style="margin:0;">' + escapeHtml(formatRelativeDue(ov.entry).text) + '</span><div style="font-size:11.5px;color:var(--text-muted);">Due ' + escapeHtml(formatDateTime(ov.entry.dueTime)) + '</div></td>' +
+                '<td class="no-print" style="text-align:right;white-space:nowrap;">' +
+                  (ov.entry.status !== "acknowledged"
+                    ? '<button type="button" class="btn btn-ack btn-sm" data-wf-action="ack" data-entry-id="' + escapeHtml(ov.entry.id) + '">Ack</button> '
+                    : '') +
+                  '<button type="button" class="btn btn-close-item btn-sm" data-wf-action="close" data-entry-id="' + escapeHtml(ov.entry.id) + '">Close</button>' +
+                '</td>' +
+              '</tr>';
+          }
+          overdueHtml += '</tbody></table></div>';
+        }
+
+        var watchlistHtml = "";
+        if (model.watchlist.length === 0) {
+          watchlistHtml = '<div style="padding:14px;background:var(--surface-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-secondary);font-size:13px;">No equipment currently flagged on watchlist.</div>';
+        } else {
+          watchlistHtml =
+            '<div class="table-wrap" style="border:1px solid var(--border-color);border-radius:var(--radius-md);">' +
+            '<table class="data-table"><thead><tr><th>Equipment</th><th>Area</th><th>Open</th><th>Peak Score</th><th>IDs</th></tr></thead><tbody>';
+          for (var k = 0; k < model.watchlist.length; k++) {
+            var w = model.watchlist[k];
+            var tier = w.maxScore >= 75 ? "crit" : w.maxScore >= 55 ? "high" : w.maxScore >= 35 ? "med" : "low";
+            watchlistHtml +=
+              '<tr>' +
+                '<td><strong>' + escapeHtml(w.equipment) + '</strong>' + (w.overdueCount > 0 ? ' <span class="badge badge-overdue">' + w.overdueCount + ' overdue</span>' : '') + '</td>' +
+                '<td>' + escapeHtml(w.area) + '</td>' +
+                '<td style="font-family:var(--font-mono);font-weight:700;">' + w.activeItems.length + '</td>' +
+                '<td><span class="score-pill score-' + tier + '">' + w.maxScore + '</span></td>' +
+                '<td style="font-family:var(--font-mono);font-size:12px;">' + escapeHtml(w.activeItems.map(function (x) { return x.entry.id; }).join(", ")) + '</td>' +
+              '</tr>';
+          }
+          watchlistHtml += '</tbody></table></div>';
+        }
+
+        var activeSummaryRows = "";
+        for (var m = 0; m < model.activeItems.length; m++) {
+          var a = model.activeItems[m];
+          activeSummaryRows +=
+            '<tr>' +
+              '<td class="mono-id">' + escapeHtml(a.entry.id) + '</td>' +
+              '<td style="font-family:var(--font-mono);font-weight:700;">' + a.score.total + '</td>' +
+              '<td>' + escapeHtml(RISK_LABELS[a.entry.riskLevel]) + '</td>' +
+              '<td>' + escapeHtml(STATUS_LABELS[a.entry.status]) + '</td>' +
+              '<td>' + escapeHtml(a.entry.equipment) + '</td>' +
+              '<td>' + escapeHtml(a.entry.title) + '</td>' +
+              '<td>' + escapeHtml(a.entry.owner) + '</td>' +
+              '<td style="font-family:var(--font-mono);font-size:11.5px;white-space:nowrap;">' + escapeHtml(formatDateTime(a.entry.dueTime)) + '</td>' +
+            '</tr>';
+        }
+
+        var readinessBadgeCls = model.readinessTone === "crit"
+          ? "badge-risk-critical"
+          : model.readinessTone === "warn"
+            ? "badge-risk-medium"
+            : "badge-status-closed";
+
+        mount.innerHTML =
+          '<div class="brief-header">' +
+            '<div>' +
+              '<div class="brief-kicker">HandoverHQ Automated Shift Brief</div>' +
+              '<h2 class="brief-title">Shift-Handover Risk Brief — ' + escapeHtml(model.shift) + '</h2>' +
+              '<div style="margin-top:8px;">' +
+                '<span class="badge ' + readinessBadgeCls + '"><span class="badge-dot"></span>' + escapeHtml(model.readiness) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="brief-meta-grid">' +
+              '<div><strong>Prepared By:</strong><br>' + escapeHtml(model.operator) + '</div>' +
+              '<div><strong>Generated:</strong><br>' + escapeHtml(formatDateTimeFull(model.generatedAt.toISOString())) + '</div>' +
+              '<div><strong>Shift Window:</strong><br>' + escapeHtml(model.shift) + '</div>' +
+              '<div><strong>Register Size:</strong><br>' + model.stats.total + ' entries (' + model.stats.openRisks + ' active)</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="brief-kpi-row">' +
+            '<div class="brief-kpi"><div class="brief-kpi-label">Open Risks</div><div class="brief-kpi-val">' + model.stats.openRisks + '</div></div>' +
+            '<div class="brief-kpi"><div class="brief-kpi-label">Critical / High</div><div class="brief-kpi-val ' + (model.stats.criticalActive > 0 ? "danger" : "") + '">' + model.stats.criticalActive + ' / ' + model.stats.highActive + '</div></div>' +
+            '<div class="brief-kpi"><div class="brief-kpi-label">Overdue</div><div class="brief-kpi-val ' + (model.stats.overdueCount > 0 ? "danger" : "") + '">' + model.stats.overdueCount + '</div></div>' +
+            '<div class="brief-kpi"><div class="brief-kpi-label">Ack Rate</div><div class="brief-kpi-val">' + model.stats.acknowledgedRate + '%</div></div>' +
+            '<div class="brief-kpi"><div class="brief-kpi-label">Peak Score</div><div class="brief-kpi-val">' + model.stats.peakScore + '</div></div>' +
+          '</div>' +
+
+          '<div class="brief-note-box">' +
+            '<label for="briefNoteInput">Outgoing Shift Lead Summary Note</label>' +
+            '<textarea id="briefNoteInput" class="brief-note-textarea" placeholder="Add overarching context, staffing updates, or visitor/contractor schedules for the incoming shift...">' + escapeHtml(model.summaryNote || "") + '</textarea>' +
+            '<div class="brief-note-print">' + escapeHtml(model.summaryNote || "No additional shift lead note recorded.") + '</div>' +
+          '</div>' +
+
+          '<div class="brief-section">' +
+            '<h3 class="brief-section-title"><span>1. Top Prioritized Risks</span><span style="font-size:12px;font-weight:500;color:var(--text-muted);text-transform:none;">Ranked by automatic 0-100 risk score</span></h3>' +
+            topRisksHtml +
+          '</div>' +
+
+          '<div class="brief-two-col">' +
+            '<div class="brief-section" style="margin-bottom:0;">' +
+              '<h3 class="brief-section-title"><span>2. Overdue Items (' + model.overdueItems.length + ')</span></h3>' +
+              overdueHtml +
+            '</div>' +
+            '<div class="brief-section" style="margin-bottom:0;">' +
+              '<h3 class="brief-section-title"><span>3. Equipment Watchlist (' + model.watchlist.length + ')</span></h3>' +
+              watchlistHtml +
+            '</div>' +
+          '</div>' +
+
+          '<div class="brief-section">' +
+            '<h3 class="brief-section-title"><span>4. Complete Active Handover Register (' + model.activeItems.length + ')</span></h3>' +
+            (model.activeItems.length === 0
+              ? '<div style="padding:14px;background:var(--surface-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-secondary);">All entries are closed.</div>'
+              : '<div class="table-wrap" style="border:1px solid var(--border-color);border-radius:var(--radius-md);"><table class="data-table"><thead><tr><th>ID</th><th>Score</th><th>Risk</th><th>Status</th><th>Equipment</th><th>Summary</th><th>Owner</th><th>Due</th></tr></thead><tbody>' + activeSummaryRows + '</tbody></table></div>') +
+          '</div>' +
+
+          '<div class="formula-box">' +
+            '<strong style="color:var(--text-primary);">Automatic Risk Scoring Model (0-100 scale, Closed = 0)</strong>' +
+            '<div class="formula-grid">' +
+              '<div class="formula-col"><strong>Severity (8-45 pts)</strong>Critical +45, High +32, Medium +18, Low +8</div>' +
+              '<div class="formula-col"><strong>Due Urgency (2-28 pts)</strong>Overdue &gt;4h +28, Overdue +22, &lt;=2h +14, &lt;=6h +8, &gt;6h +2</div>' +
+              '<div class="formula-col"><strong>Workflow Status (2-15 pts)</strong>Open +15, Monitoring +9, Acknowledged +2</div>' +
+              '<div class="formula-col"><strong>Operational Impact (2-12 pts)</strong>Safety +12, Production +9, Compliance +6, Maintenance +2</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="print-signoff">' +
+            '<strong>Physical Shift Handover Sign-Off</strong>' +
+            '<div class="signoff-grid">' +
+              '<div class="signoff-line">Outgoing Shift Lead Signature / Date</div>' +
+              '<div class="signoff-line">Incoming Shift Lead Signature / Date</div>' +
+              '<div class="signoff-line">EHS / Quality Reviewer (If Critical Open)</div>' +
+            '</div>' +
+          '</div>';
+
+        var noteInput = document.getElementById("briefNoteInput");
+        if (noteInput) {
+          noteInput.addEventListener("input", function () {
+            appState.briefSummaryNote = noteInput.value;
+            var printDiv = mount.querySelector(".brief-note-print");
+            if (printDiv) {
+              printDiv.textContent = appState.briefSummaryNote || "No additional shift lead note recorded.";
+            }
+            persist();
+          });
+        }
+      }
+
+      function renderWatchlistView() {
+        var list = buildEquipmentWatchlist(appState.entries);
+        var activeAssets = list.filter(function (w) { return w.activeItems.length > 0; });
+        document.getElementById("watchlistSummaryText").textContent =
+          activeAssets.length + " assets with active risks (" + list.length + " total tracked)";
+
+        var mount = document.getElementById("watchlistGridMount");
+        if (list.length === 0) {
+          mount.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>No equipment tracked yet</h3><p>Add handover entries to populate the automated equipment watchlist.</p></div>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < list.length; i++) {
+          var w = list[i];
+          var cardCls = w.activeItems.length === 0 ? "clear" : (w.maxScore >= 75 ? "flagged" : "watch");
+          var tier = w.activeItems.length === 0 ? "done" : (w.maxScore >= 75 ? "crit" : w.maxScore >= 55 ? "high" : w.maxScore >= 35 ? "med" : "low");
+
+          var itemsHtml = "";
+          for (var j = 0; j < w.activeItems.length; j++) {
+            var act = w.activeItems[j];
+            itemsHtml +=
+              '<div class="asset-item-row">' +
+                '<div style="min-width:0;">' +
+                  '<button type="button" class="entry-title-btn" style="font-size:12.5px;" data-open-detail="' + escapeHtml(act.entry.id) + '">' +
+                    '<span class="mono-id">' + escapeHtml(act.entry.id) + '</span> ' + escapeHtml(act.entry.title) +
+                  '</button>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                  '<span class="badge badge-status-' + escapeHtml(act.entry.status) + '">' + escapeHtml(STATUS_LABELS[act.entry.status]) + '</span>' +
+                  '<span class="score-pill score-' + act.score.tier + '">' + act.score.total + '</span>' +
+                '</div>' +
+              '</div>';
+          }
+
+          if (w.activeItems.length === 0) {
+            itemsHtml = '<div style="font-size:12.5px;color:var(--ok-text);">All items closed (' + w.closedItems.length + ' resolved in register).</div>';
+          }
+
+          html +=
+            '<article class="asset-card ' + cardCls + '">' +
+              '<div class="asset-header">' +
+                '<div>' +
+                  '<div class="asset-name">' + escapeHtml(w.equipment) + '</div>' +
+                  '<div class="asset-area">' + escapeHtml(w.area) + ' &middot; ' + escapeHtml(w.facilityType) + '</div>' +
+                '</div>' +
+                '<span class="score-pill score-' + tier + '">' + (w.activeItems.length > 0 ? "Peak " + w.maxScore : "Clear") + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">' +
+                '<span><strong>' + w.activeItems.length + '</strong> active</span>' +
+                '<span>&middot;</span>' +
+                '<span><strong>' + w.overdueCount + '</strong> overdue</span>' +
+                '<span>&middot;</span>' +
+                '<span>' + w.closedItems.length + ' closed</span>' +
+              '</div>' +
+              '<div class="asset-item-list">' + itemsHtml + '</div>' +
+              '<div style="display:flex;justify-content:flex-end;margin-top:auto;padding-top:4px;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-log-for-equipment="' + escapeHtml(w.equipment) + '" data-log-for-area="' + escapeHtml(w.area) + '" data-log-for-facility="' + escapeHtml(w.facilityType) + '">Log Issue for Asset</button>' +
+              '</div>' +
+            '</article>';
+        }
+        mount.innerHTML = html;
+      }
+
+      function renderAuditView() {
+        var mount = document.getElementById("auditTableMount");
+        var q = uiState.auditSearch.trim().toLowerCase();
+        var actFilter = uiState.auditAction;
+
+        var filtered = appState.auditLog.filter(function (ev) {
+          if (actFilter !== "all" && ev.action !== actFilter) return false;
+          if (q) {
+            var hay = [ev.id, ev.action, ev.actor, ev.entryId, ev.equipment, ev.details].join(" ").toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          mount.innerHTML = '<div class="empty-state"><h3>No matching audit records</h3><p>Workflow events such as creations, edits, acknowledgements, and closures appear here automatically.</p></div>';
+          return;
+        }
+
+        var rows = "";
+        for (var i = 0; i < filtered.length; i++) {
+          var ev = filtered[i];
+          rows +=
+            '<tr>' +
+              '<td style="font-family:var(--font-mono);font-size:12px;white-space:nowrap;color:var(--text-secondary);">' + escapeHtml(formatDateTimeFull(ev.timestamp)) + '</td>' +
+              '<td><span class="audit-action act-' + escapeHtml(ev.action) + '">' + escapeHtml(ev.action) + '</span></td>' +
+              '<td style="font-weight:600;white-space:nowrap;">' + escapeHtml(ev.actor) + '</td>' +
+              '<td>' +
+                '<span class="mono-id">' + escapeHtml(ev.entryId) + '</span>' +
+                (ev.equipment && ev.equipment !== "-" ? '<div style="font-size:12px;color:var(--text-secondary);">' + escapeHtml(ev.equipment) + '</div>' : '') +
+              '</td>' +
+              '<td style="color:var(--text-primary);">' + escapeHtml(ev.details) + '</td>' +
+            '</tr>';
+        }
+
+        mount.innerHTML =
+          '<table class="data-table">' +
+            '<thead><tr><th>Timestamp</th><th>Action</th><th>Operator</th><th>Entry / Equipment</th><th>Details</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>';
+      }
+
+      /* Modals & CRUD Workflows */
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function closeAllModals() {
+        var modals = document.querySelectorAll(".modal-backdrop.open");
+        for (var i = 0; i < modals.length; i++) {
+          modals[i].classList.remove("open");
+        }
+      }
+
+      function updateFormLiveScore() {
+        var dueVal = document.getElementById("formDueTime").value;
+        var parsedDue = new Date(dueVal);
+        var draft = {
+          riskLevel: document.getElementById("formRiskLevel").value,
+          impactType: document.getElementById("formImpactType").value,
+          status: document.getElementById("formStatus").value,
+          dueTime: isNaN(parsedDue.getTime()) ? hoursFromNowISO(2) : parsedDue.toISOString()
+        };
+        var sc = calculateRiskScore(draft);
+        var pill = document.getElementById("formLiveScorePill");
+        pill.className = "score-pill score-" + sc.tier;
+        pill.textContent = sc.total + " / 100";
+        document.getElementById("formScoreFactors").textContent =
+          sc.factors.map(function (f) { return f.label + " (+" + f.points + ")"; }).join(" · ");
+      }
+
+      function openEntryModal(entryId, preset) {
+        var form = document.getElementById("entryForm");
+        form.reset();
+        var titleEl = document.getElementById("entryModalTitle");
+        var submitBtn = document.getElementById("formSubmitBtn");
+
+        if (entryId) {
+          var existing = findEntryById(entryId);
+          if (!existing) return;
+          titleEl.textContent = "Edit Entry " + existing.id;
+          submitBtn.textContent = "Save Changes";
+          document.getElementById("formEntryId").value = existing.id;
+          document.getElementById("formTitle").value = existing.title;
+          document.getElementById("formEquipment").value = existing.equipment;
+          document.getElementById("formArea").value = existing.area;
+          document.getElementById("formFacilityType").value = existing.facilityType || "Lab";
+          document.getElementById("formRiskLevel").value = existing.riskLevel;
+          document.getElementById("formImpactType").value = existing.impactType || "production";
+          document.getElementById("formStatus").value = existing.status;
+          document.getElementById("formOwner").value = existing.owner;
+          document.getElementById("formShift").value = existing.shift || appState.activeShift;
+          document.getElementById("formDueTime").value = toDatetimeLocalValue(existing.dueTime);
+          document.getElementById("formNotes").value = existing.notes || "";
+        } else {
+          titleEl.textContent = "Add Handover Entry";
+          submitBtn.textContent = "Create Entry";
+          document.getElementById("formEntryId").value = "";
+          document.getElementById("formEquipment").value = (preset && preset.equipment) || "";
+          document.getElementById("formArea").value = (preset && preset.area) || "";
+          document.getElementById("formFacilityType").value = (preset && preset.facilityType) || "Lab";
+          document.getElementById("formRiskLevel").value = "high";
+          document.getElementById("formImpactType").value = "production";
+          document.getElementById("formStatus").value = "open";
+          document.getElementById("formOwner").value = appState.operator || "";
+          document.getElementById("formShift").value = appState.activeShift;
+          document.getElementById("formDueTime").value = toDatetimeLocalValue(hoursFromNowISO(2));
+        }
+
+        updateFormLiveScore();
+        openModal("entryModalBackdrop");
+        setTimeout(function () { document.getElementById("formTitle").focus(); }, 50);
+      }
+
+      function handleEntryFormSubmit(evt) {
+        evt.preventDefault();
+        var id = document.getElementById("formEntryId").value.trim();
+        var dueVal = document.getElementById("formDueTime").value;
+        var parsedDue = new Date(dueVal);
+        if (!dueVal || isNaN(parsedDue.getTime())) {
+          showToast("Please select a valid due date and time.", true);
+          return;
+        }
+        var dueIso = parsedDue.toISOString();
+        var nowIso = new Date().toISOString();
+
+        var payload = {
+          title: document.getElementById("formTitle").value.trim(),
+          equipment: document.getElementById("formEquipment").value.trim(),
+          area: document.getElementById("formArea").value.trim(),
+          facilityType: document.getElementById("formFacilityType").value,
+          riskLevel: document.getElementById("formRiskLevel").value,
+          impactType: document.getElementById("formImpactType").value,
+          status: document.getElementById("formStatus").value,
+          owner: document.getElementById("formOwner").value.trim(),
+          shift: document.getElementById("formShift").value,
+          dueTime: dueIso,
+          notes: document.getElementById("formNotes").value.trim()
+        };
+
+        if (!payload.title || !payload.equipment || !payload.area || !payload.owner) {
+          showToast("Please complete all required fields.", true);
+          return;
+        }
+
+        if (id) {
+          var existing = findEntryById(id);
+          if (!existing) return;
+          var diffs = [];
+          if (existing.title !== payload.title) diffs.push("Title updated");
+          if (existing.equipment !== payload.equipment) diffs.push("Equipment: " + existing.equipment + " -> " + payload.equipment);
+          if (existing.riskLevel !== payload.riskLevel) diffs.push("Risk: " + RISK_LABELS[existing.riskLevel] + " -> " + RISK_LABELS[payload.riskLevel]);
+          if (existing.status !== payload.status) diffs.push("Status: " + STATUS_LABELS[existing.status] + " -> " + STATUS_LABELS[payload.status]);
+          if (existing.owner !== payload.owner) diffs.push("Owner: " + existing.owner + " -> " + payload.owner);
+          if (existing.area !== payload.area) diffs.push("Area: " + existing.area + " -> " + payload.area);
+
+          existing.title = payload.title;
+          existing.equipment = payload.equipment;
+          existing.area = payload.area;
+          existing.facilityType = payload.facilityType;
+          existing.riskLevel = payload.riskLevel;
+          existing.impactType = payload.impactType;
+          existing.status = payload.status;
+          existing.owner = payload.owner;
+          existing.shift = payload.shift;
+          existing.dueTime = payload.dueTime;
+          existing.notes = payload.notes;
+          existing.updatedAt = nowIso;
+
+          if (payload.status === "acknowledged" && !existing.acknowledgedAt) {
+            existing.acknowledgedAt = nowIso;
+            existing.acknowledgedBy = appState.operator;
+          }
+          if (payload.status === "open" || payload.status === "monitoring") {
+            existing.acknowledgedAt = null;
+            existing.acknowledgedBy = null;
+            existing.ackNote = "";
+          }
+          if (payload.status === "closed" && !existing.closedAt) {
+            existing.closedAt = nowIso;
+            existing.closedBy = appState.operator;
+            if (!existing.acknowledgedAt) {
+              existing.acknowledgedAt = nowIso;
+              existing.acknowledgedBy = appState.operator;
+            }
+          }
+          if (payload.status !== "closed") {
+            existing.closedAt = null;
+            existing.closedBy = null;
+            existing.closeNote = "";
+          }
+
+          addAudit("EDITED", existing.id, existing.equipment, diffs.length > 0 ? diffs.join("; ") : "Updated entry details/notes.");
+          persist();
+          closeModal("entryModalBackdrop");
+          renderAll();
+          showToast("Updated " + existing.id);
+        } else {
+          var newId = "HO-" + appState.nextEntryNumber;
+          appState.nextEntryNumber += 1;
+          var newEntry = {
+            id: newId,
+            title: payload.title,
+            equipment: payload.equipment,
+            area: payload.area,
+            facilityType: payload.facilityType,
+            riskLevel: payload.riskLevel,
+            impactType: payload.impactType,
+            status: payload.status,
+            owner: payload.owner,
+            shift: payload.shift,
+            dueTime: payload.dueTime,
+            notes: payload.notes,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            acknowledgedAt: (payload.status === "acknowledged" || payload.status === "closed") ? nowIso : null,
+            acknowledgedBy: (payload.status === "acknowledged" || payload.status === "closed") ? appState.operator : null,
+            ackNote: "",
+            closedAt: payload.status === "closed" ? nowIso : null,
+            closedBy: payload.status === "closed" ? appState.operator : null,
+            closeNote: ""
+          };
+          appState.entries.unshift(newEntry);
+          addAudit("CREATED", newId, newEntry.equipment, "Logged " + RISK_LABELS[newEntry.riskLevel] + " risk item in " + newEntry.area + " (" + STATUS_LABELS[newEntry.status] + ").");
+          persist();
+          closeModal("entryModalBackdrop");
+          renderAll();
+          showToast("Created handover entry " + newId);
+        }
+      }
+
+      function openDetailModal(entryId) {
+        var e = findEntryById(entryId);
+        if (!e) return;
+        var sc = calculateRiskScore(e);
+        var rel = formatRelativeDue(e);
+        var itemAudit = appState.auditLog.filter(function (ev) { return ev.entryId === e.id; });
+
+        document.getElementById("detailModalTitle").textContent = e.id + " — " + e.title;
+
+        var factorChips = sc.factors.map(function (f) {
+          return '<span class="factor-chip">' + escapeHtml(f.label) + ' +' + f.points + '</span>';
+        }).join("");
+
+        var historyHtml = "";
+        if (itemAudit.length === 0) {
+          historyHtml = '<div style="font-size:12.5px;color:var(--text-muted);">No recorded audit entries for this item.</div>';
+        } else {
+          historyHtml = '<div class="timeline-list">';
+          for (var i = 0; i < itemAudit.length; i++) {
+            var ev = itemAudit[i];
+            historyHtml +=
+              '<div class="timeline-item">' +
+                '<div class="timeline-head">' +
+                  '<span class="audit-action act-' + escapeHtml(ev.action) + '">' + escapeHtml(ev.action) + '</span>' +
+                  '<strong>' + escapeHtml(ev.actor) + '</strong>' +
+                  '<span class="timeline-time">' + escapeHtml(formatDateTimeFull(ev.timestamp)) + '</span>' +
+                '</div>' +
+                '<div class="timeline-detail">' + escapeHtml(ev.details) + '</div>' +
+              '</div>';
+          }
+          historyHtml += '</div>';
+        }
+
+        document.getElementById("detailModalBody").innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span class="score-pill score-' + sc.tier + '">Auto Score: ' + sc.total + ' / 100</span>' +
+              '<span class="badge badge-risk-' + escapeHtml(e.riskLevel) + '"><span class="badge-dot"></span>' + escapeHtml(RISK_LABELS[e.riskLevel]) + '</span>' +
+              '<span class="badge badge-status-' + escapeHtml(e.status) + '">' + escapeHtml(STATUS_LABELS[e.status]) + '</span>' +
+              (sc.overdue ? '<span class="badge badge-overdue">Overdue</span>' : '') +
+            '</div>' +
+            '<span class="due-rel ' + rel.cls + '" style="margin:0;">' + escapeHtml(rel.text) + '</span>' +
+          '</div>' +
+
+          '<div class="detail-kv-grid">' +
+            '<div><div class="detail-kv-label">Equipment</div><div class="detail-kv-val">' + escapeHtml(e.equipment) + '</div></div>' +
+            '<div><div class="detail-kv-label">Area / Domain</div><div class="detail-kv-val">' + escapeHtml(e.area) + ' (' + escapeHtml(e.facilityType) + ')</div></div>' +
+            '<div><div class="detail-kv-label">Owner</div><div class="detail-kv-val">' + escapeHtml(e.owner) + '</div></div>' +
+            '<div><div class="detail-kv-label">Shift Window</div><div class="detail-kv-val">' + escapeHtml(e.shift) + '</div></div>' +
+            '<div><div class="detail-kv-label">Due Date &amp; Time</div><div class="detail-kv-val" style="font-family:var(--font-mono);font-size:13px;">' + escapeHtml(formatDateTimeFull(e.dueTime)) + '</div></div>' +
+            '<div><div class="detail-kv-label">Impact Category</div><div class="detail-kv-val">' + escapeHtml((IMPACT_META[e.impactType] || IMPACT_META.maintenance).label) + '</div></div>' +
+          '</div>' +
+
+          '<div class="detail-section-title">Risk Score Breakdown</div>' +
+          '<div class="factor-chips" style="margin-top:0;">' + factorChips + '</div>' +
+
+          '<div class="detail-section-title">Handover Notes &amp; Required Action</div>' +
+          '<div style="padding:12px 14px;background:var(--surface-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);font-size:13.5px;white-space:pre-wrap;">' +
+            escapeHtml(e.notes || "No notes recorded.") +
+          '</div>' +
+
+          (e.acknowledgedAt
+            ? '<div style="margin-top:12px;padding:10px 14px;background:var(--ack-bg);border:1px solid var(--ack-border);border-radius:var(--radius-md);font-size:12.5px;color:var(--ack-text);">' +
+                '<strong>Acknowledged by ' + escapeHtml(e.acknowledgedBy || "Operator") + '</strong> on ' + escapeHtml(formatDateTimeFull(e.acknowledgedAt)) +
+                (e.ackNote ? '<div style="margin-top:4px;color:var(--text-primary);">' + escapeHtml(e.ackNote) + '</div>' : '') +
+              '</div>'
+            : '') +
+
+          (e.closedAt
+            ? '<div style="margin-top:10px;padding:10px 14px;background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--radius-md);font-size:12.5px;color:var(--ok-text);">' +
+                '<strong>Closed by ' + escapeHtml(e.closedBy || "Operator") + '</strong> on ' + escapeHtml(formatDateTimeFull(e.closedAt)) +
+                (e.closeNote ? '<div style="margin-top:4px;color:var(--text-primary);">' + escapeHtml(e.closeNote) + '</div>' : '') +
+              '</div>'
+            : '') +
+
+          '<div class="detail-section-title">Item Audit History (' + itemAudit.length + ')</div>' +
+          historyHtml;
+
+        var footerHtml =
+          '<button type="button" class="btn btn-secondary" data-edit-from-detail="' + escapeHtml(e.id) + '">Edit</button>';
+        if (e.status === "open" || e.status === "monitoring") {
+          footerHtml += '<button type="button" class="btn btn-ack" data-wf-from-detail="ack" data-entry-id="' + escapeHtml(e.id) + '">Acknowledge</button>';
+          footerHtml += '<button type="button" class="btn btn-close-item" data-wf-from-detail="close" data-entry-id="' + escapeHtml(e.id) + '">Close Item</button>';
+        } else if (e.status === "acknowledged") {
+          footerHtml += '<button type="button" class="btn btn-close-item" data-wf-from-detail="close" data-entry-id="' + escapeHtml(e.id) + '">Close Item</button>';
+        } else {
+          footerHtml += '<button type="button" class="btn btn-secondary" data-wf-from-detail="reopen" data-entry-id="' + escapeHtml(e.id) + '">Reopen</button>';
+        }
+        footerHtml += '<button type="button" class="btn btn-primary" data-close-modal="detailModalBackdrop">Done</button>';
+
+        document.getElementById("detailModalFooter").innerHTML = footerHtml;
+        openModal("detailModalBackdrop");
+      }
+
+      function openWorkflowModal(entryId, actionType) {
+        var e = findEntryById(entryId);
+        if (!e) return;
+        document.getElementById("wfEntryId").value = e.id;
+        document.getElementById("wfActionType").value = actionType;
+        document.getElementById("wfActor").value = appState.operator || "";
+        document.getElementById("wfNote").value = "";
+
+        var titleEl = document.getElementById("workflowModalTitle");
+        var descEl = document.getElementById("wfDescription");
+        var labelEl = document.getElementById("wfNoteLabel");
+        var btnEl = document.getElementById("wfSubmitBtn");
+
+        if (actionType === "ack") {
+          titleEl.textContent = "Acknowledge Handover — " + e.id;
+          descEl.textContent = "Confirm incoming shift acceptance for \"" + e.title + "\" on " + e.equipment + ".";
+          labelEl.textContent = "Acknowledgement Note (optional)";
+          btnEl.textContent = "Confirm Acknowledgement";
+          btnEl.className = "btn btn-primary";
+        } else if (actionType === "close") {
+          titleEl.textContent = "Close Handover Item — " + e.id;
+          descEl.textContent = "Mark \"" + e.title + "\" as resolved. Its active risk score will drop to 0.";
+          labelEl.textContent = "Resolution / Verification Note";
+          btnEl.textContent = "Mark Closed";
+          btnEl.className = "btn btn-primary";
+        } else {
+          titleEl.textContent = "Reopen Handover Item — " + e.id;
+          descEl.textContent = "Reopen \"" + e.title + "\" back to Open status and recalculate active risk score.";
+          labelEl.textContent = "Reason for Reopening";
+          btnEl.textContent = "Reopen Item";
+          btnEl.className = "btn btn-danger";
+        }
+
+        openModal("workflowModalBackdrop");
+        setTimeout(function () { document.getElementById("wfNote").focus(); }, 50);
+      }
+
+      function handleWorkflowSubmit(evt) {
+        evt.preventDefault();
+        var id = document.getElementById("wfEntryId").value;
+        var action = document.getElementById("wfActionType").value;
+        var actor = document.getElementById("wfActor").value.trim() || appState.operator || "Shift Operator";
+        var note = document.getElementById("wfNote").value.trim();
+        var e = findEntryById(id);
+        if (!e) return;
+
+        var nowIso = new Date().toISOString();
+        appState.operator = actor;
+        e.updatedAt = nowIso;
+
+        if (action === "ack") {
+          e.status = "acknowledged";
+          e.acknowledgedAt = nowIso;
+          e.acknowledgedBy = actor;
+          e.ackNote = note;
+          addAudit("ACKNOWLEDGED", e.id, e.equipment, "Acknowledged shift handover." + (note ? " Note: " + note : ""), actor);
+          showToast("Acknowledged " + e.id);
+        } else if (action === "close") {
+          e.status = "closed";
+          e.closedAt = nowIso;
+          e.closedBy = actor;
+          e.closeNote = note;
+          if (!e.acknowledgedAt) {
+            e.acknowledgedAt = nowIso;
+            e.acknowledgedBy = actor;
+          }
+          addAudit("CLOSED", e.id, e.equipment, "Closed item." + (note ? " Resolution: " + note : ""), actor);
+          showToast("Closed " + e.id);
+        } else if (action === "reopen") {
+          e.status = "open";
+          e.acknowledgedAt = null;
+          e.acknowledgedBy = null;
+          e.ackNote = "";
+          e.closedAt = null;
+          e.closedBy = null;
+          e.closeNote = "";
+          addAudit("REOPENED", e.id, e.equipment, "Reopened item to Open status." + (note ? " Reason: " + note : ""), actor);
+          showToast("Reopened " + e.id);
+        }
+
+        persist();
+        closeModal("workflowModalBackdrop");
+        renderAll();
+      }
+
+      function openDeleteConfirm(entryId) {
+        var e = findEntryById(entryId);
+        if (!e) return;
+        document.getElementById("confirmModalTitle").textContent = "Delete Entry " + e.id;
+        document.getElementById("confirmModalText").textContent =
+          "Permanently delete \"" + e.title + "\" (" + e.equipment + ") from the handover register? This deletion will be recorded in the audit log.";
+        document.getElementById("confirmModalActionBtn").textContent = "Delete Entry";
+        uiState.pendingConfirm = function () {
+          appState.entries = appState.entries.filter(function (item) { return item.id !== e.id; });
+          addAudit("DELETED", e.id, e.equipment, "Deleted entry: " + e.title);
+          persist();
+          closeModal("confirmModalBackdrop");
+          renderAll();
+          showToast("Deleted " + e.id);
+        };
+        openModal("confirmModalBackdrop");
+      }
+
+      function openResetConfirm() {
+        document.getElementById("confirmModalTitle").textContent = "Reset Sample Data";
+        document.getElementById("confirmModalText").textContent =
+          "Restore the 8 default lab & factory handover entries and seed audit log? Any custom local changes will be replaced.";
+        document.getElementById("confirmModalActionBtn").textContent = "Reset Data";
+        uiState.pendingConfirm = function () {
+          appState = createSeedState();
+          persist();
+          closeModal("confirmModalBackdrop");
+          clearFilters();
+          renderAll();
+          showToast("Sample dataset restored.");
+        };
+        openModal("confirmModalBackdrop");
+      }
+
+      function findEntryById(id) {
+        for (var i = 0; i < appState.entries.length; i++) {
+          if (appState.entries[i].id === id) return appState.entries[i];
+        }
+        return null;
+      }
+
+      function switchView(viewName) {
+        uiState.view = viewName;
+        var views = document.querySelectorAll(".view-section");
+        for (var i = 0; i < views.length; i++) {
+          views[i].classList.toggle("active", views[i].id === "view-" + viewName);
+        }
+        var navBtns = document.querySelectorAll(".nav-btn[data-view]");
+        for (var j = 0; j < navBtns.length; j++) {
+          navBtns[j].classList.toggle("active", navBtns[j].getAttribute("data-view") === viewName);
+        }
+        closeMobileSidebar();
+        updateHeaderTitle();
+        if (viewName === "brief") renderBriefView();
+        if (viewName === "watchlist") renderWatchlistView();
+        if (viewName === "audit") renderAuditView();
+      }
+
+      function clearFilters() {
+        uiState.search = "";
+        uiState.filterRisk = "all";
+        uiState.filterStatus = "all";
+        uiState.filterArea = "all";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filterRisk").value = "all";
+        document.getElementById("filterStatus").value = "all";
+        document.getElementById("filterArea").value = "all";
+        renderRegisterTable();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("sidebarBackdrop").classList.add("open");
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebarBackdrop").classList.remove("open");
+      }
+
+      function showToast(message, isError) {
+        var container = document.getElementById("toastContainer");
+        var el = document.createElement("div");
+        el.className = "toast" + (isError ? " error" : "");
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+      }
+
+      /* Event Wiring */
+      function bindEvents() {
+        var navBtns = document.querySelectorAll(".nav-btn[data-view]");
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener("click", function () {
+            switchView(this.getAttribute("data-view"));
+          });
+        }
+
+        document.getElementById("mobileMenuBtn").addEventListener("click", openMobileSidebar);
+        document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+        document.getElementById("mobileNewBtn").addEventListener("click", function () { openEntryModal(null); });
+        document.getElementById("headerNewEntryBtn").addEventListener("click", function () { openEntryModal(null); });
+
+        document.getElementById("headerExportBtn").addEventListener("click", exportBriefMarkdown);
+        document.getElementById("sidebarExportBtn").addEventListener("click", exportBriefMarkdown);
+        document.getElementById("headerCopyMdBtn").addEventListener("click", copyBriefMarkdown);
+        document.getElementById("headerPrintBtn").addEventListener("click", triggerPrintBrief);
+        document.getElementById("sidebarPrintBtn").addEventListener("click", triggerPrintBrief);
+        document.getElementById("sidebarResetBtn").addEventListener("click", openResetConfirm);
+
+        document.getElementById("operatorInput").addEventListener("input", function () {
+          appState.operator = this.value.trim() || "Shift Operator";
+          persist();
+          if (uiState.view === "brief") renderBriefView();
+        });
+
+        document.getElementById("activeShiftSelect").addEventListener("change", function () {
+          appState.activeShift = this.value;
+          persist();
+          updateHeaderTitle();
+          if (uiState.view === "brief") renderBriefView();
+        });
+
+        document.getElementById("searchInput").addEventListener("input", function () {
+          uiState.search = this.value;
+          renderRegisterTable();
+        });
+
+        document.getElementById("filterRisk").addEventListener("change", function () {
+          uiState.filterRisk = this.value;
+          renderRegisterTable();
+        });
+
+        document.getElementById("filterStatus").addEventListener("change", function () {
+          uiState.filterStatus = this.value;
+          renderRegisterTable();
+        });
+
+        document.getElementById("filterArea").addEventListener("change", function () {
+          uiState.filterArea = this.value;
+          renderRegisterTable();
+        });
+
+        document.getElementById("sortOrder").addEventListener("change", function () {
+          uiState.sortOrder = this.value;
+          renderRegisterTable();
+        });
+
+        document.getElementById("clearFiltersBtn").addEventListener("click", clearFilters);
+
+        document.getElementById("auditSearchInput").addEventListener("input", function () {
+          uiState.auditSearch = this.value;
+          renderAuditView();
+        });
+
+        document.getElementById("auditActionFilter").addEventListener("change", function () {
+          uiState.auditAction = this.value;
+          renderAuditView();
+        });
+
+        document.getElementById("entryForm").addEventListener("submit", handleEntryFormSubmit);
+        document.getElementById("workflowForm").addEventListener("submit", handleWorkflowSubmit);
+
+        var scoreFields = ["formRiskLevel", "formImpactType", "formStatus", "formDueTime"];
+        for (var s = 0; s < scoreFields.length; s++) {
+          document.getElementById(scoreFields[s]).addEventListener("change", updateFormLiveScore);
+        }
+
+        document.getElementById("confirmModalActionBtn").addEventListener("click", function () {
+          if (typeof uiState.pendingConfirm === "function") {
+            var fn = uiState.pendingConfirm;
+            uiState.pendingConfirm = null;
+            fn();
+          }
+        });
+
+        /* Delegated clicks for dynamic buttons & modal backdrops */
+        document.addEventListener("click", function (evt) {
+          var target = evt.target;
+          if (!target) return;
+
+          if (target.classList && target.classList.contains("modal-backdrop")) {
+            target.classList.remove("open");
+            return;
+          }
+
+          var closeBtn = target.closest("[data-close-modal]");
+          if (closeBtn) {
+            closeModal(closeBtn.getAttribute("data-close-modal"));
+            return;
+          }
+
+          var detailBtn = target.closest("[data-open-detail]");
+          if (detailBtn) {
+            openDetailModal(detailBtn.getAttribute("data-open-detail"));
+            return;
+          }
+
+          var editBtn = target.closest("[data-edit-entry]");
+          if (editBtn) {
+            openEntryModal(editBtn.getAttribute("data-edit-entry"));
+            return;
+          }
+
+          var editFromDetail = target.closest("[data-edit-from-detail]");
+          if (editFromDetail) {
+            closeModal("detailModalBackdrop");
+            openEntryModal(editFromDetail.getAttribute("data-edit-from-detail"));
+            return;
+          }
+
+          var delBtn = target.closest("[data-delete-entry]");
+          if (delBtn) {
+            openDeleteConfirm(delBtn.getAttribute("data-delete-entry"));
+            return;
+          }
+
+          var wfBtn = target.closest("[data-wf-action]");
+          if (wfBtn) {
+            openWorkflowModal(wfBtn.getAttribute("data-entry-id"), wfBtn.getAttribute("data-wf-action"));
+            return;
+          }
+
+          var wfFromDetail = target.closest("[data-wf-from-detail]");
+          if (wfFromDetail) {
+            closeModal("detailModalBackdrop");
+            openWorkflowModal(wfFromDetail.getAttribute("data-entry-id"), wfFromDetail.getAttribute("data-wf-from-detail"));
+            return;
+          }
+
+          var logAssetBtn = target.closest("[data-log-for-equipment]");
+          if (logAssetBtn) {
+            openEntryModal(null, {
+              equipment: logAssetBtn.getAttribute("data-log-for-equipment"),
+              area: logAssetBtn.getAttribute("data-log-for-area"),
+              facilityType: logAssetBtn.getAttribute("data-log-for-facility")
+            });
+            return;
+          }
+        });
+
+        document.addEventListener("keydown", function (evt) {
+          if (evt.key === "Escape") {
+            closeAllModals();
+            closeMobileSidebar();
+          }
+        });
+
+        /* Periodic refresh every 60s so relative due times and overdue alerts stay live */
+        setInterval(function () {
+          renderStats();
+          renderSidebarBadges();
+          renderPriorityStrip();
+          if (uiState.view === "dashboard") renderRegisterTable();
+          if (uiState.view === "brief") renderBriefView();
+        }, 60000);
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
